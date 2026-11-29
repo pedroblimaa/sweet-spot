@@ -19,7 +19,7 @@ A primeira busca leva uns 20 s (puxa ~800 ofertas do CheapShark); depois fica em
 | Nota | Metacritic (60%) + Steam (40%). A % da Steam usa o limite inferior de Wilson (98% de 50 reviews < 94% de 200 mil) e desconta 10 pontos para ficar na escala do Metacritic | `api/src/ranking/quality.ts` |
 | Preço | 40% desconto + 60% proximidade do menor preço histórico | `api/src/ranking/rank-score.ts` |
 | Posição | `100 × qualidade^0.75 × preço` | `rank-score.ts` |
-| Limpeza | Sem DLC/trilha sonora/expansão, uma entrada por jogo (edições GOTY/Deluxe juntas), "Não me interessa" some de vez | `titles.ts`, `game-candidates.ts`, `api/data/hidden-games.json` |
+| Limpeza | Sem DLC/trilha sonora/expansão, uma entrada por jogo (edições GOTY/Deluxe juntas), "Não me interessa" some de vez (lista salva no navegador) | `titles.ts`, `game-candidates.ts`, `hidden-games.store.ts` |
 
 ## Fontes
 
@@ -37,8 +37,21 @@ O cliente da GG.deals segue a descrição pública do endpoint, mas ainda não f
 ## Estrutura
 
 ```
-api/  NestJS 12: sources/ (um cliente por API, com cache), ranking/ (funções puras + testes), deals/, hidden/
-web/  Angular 22 zoneless: core/ (API, filtros, dinheiro), ranking/ (página, cartão, filtros, ocultos)
+api/  NestJS 12: sources/ (um cliente por API, com cache), ranking/ (funções puras + testes), deals/
+web/  Angular 22 zoneless: core/ (API, filtros, ocultos, dinheiro), ranking/ (página, cartão, filtros, ocultos)
 ```
 
 `npm test` roda os testes do ranking.
+
+## Deploy na Vercel
+
+Um projeto só, com dois [services](https://vercel.com/docs/services) (`vercel.json`): `web` (Angular) atende o site e `api` (NestJS) atende `/api/*`.
+O `proxy.ts` pede usuário e senha antes de qualquer página ou chamada.
+
+Variáveis de ambiente do projeto na Vercel:
+
+| Variável | Obrigatória | Para quê |
+|---|---|---|
+| `SITE_USER`, `SITE_PASSWORD` | sim | Login do site. Sem elas o site responde 503 |
+| `ITAD_API_KEY` | não | Mesma chave do `api/.env` |
+| `GGDEALS_API_KEY` | não | Mesma chave do `api/.env` |

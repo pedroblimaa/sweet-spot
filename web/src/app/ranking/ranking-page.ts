@@ -1,9 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import type { DealsResponse, HiddenGame, RankedDeal, StoreInfo } from '@contract';
+import type { DealsResponse, RankedDeal, StoreInfo } from '@contract';
 import { STORES_URL, dealsRequest } from '../core/deals-api';
-import { HiddenGamesStore } from '../core/hidden-games.store';
+import { HiddenGamesStore, type HiddenGame } from '../core/hidden-games.store';
 import { RankingFiltersStore } from '../core/ranking-filters';
 import { DealCard } from './deal-card';
 import { FilterBar } from './filter-bar';
@@ -46,24 +46,14 @@ export class RankingPage {
   protected readonly toast = signal<Toast | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected async hide(deal: RankedDeal): Promise<void> {
-    try {
-      await this.hidden.hide(deal.id, deal.title);
-      this.showToast({ text: `${deal.title} saiu do ranking.`, undo: () => this.restore(deal) });
-    } catch {
-      this.showToast({ text: `Não deu para ocultar ${deal.title}. A API está rodando?` });
-    }
+  protected hide(deal: RankedDeal): void {
+    this.hidden.hide(deal.id, deal.title);
+    this.showToast({ text: `${deal.title} saiu do ranking.`, undo: () => this.restore(deal) });
   }
 
-  protected async restore(game: Pick<HiddenGame, 'id' | 'title'>): Promise<void> {
-    try {
-      await this.hidden.unhide(game.id);
-      // Games hidden before this ranking loaded are not in it; only those need a refetch.
-      if (!this.ranking()?.deals.some((deal) => deal.id === game.id)) this.deals.reload();
-      this.showToast({ text: `${game.title} voltou para o ranking.` });
-    } catch {
-      this.showToast({ text: `Não deu para mostrar ${game.title} de novo.` });
-    }
+  protected restore(game: Pick<HiddenGame, 'id' | 'title'>): void {
+    this.hidden.unhide(game.id);
+    this.showToast({ text: `${game.title} voltou para o ranking.` });
   }
 
   private showToast(toast: Toast): void {

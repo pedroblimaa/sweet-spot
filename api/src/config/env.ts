@@ -15,7 +15,6 @@ export const envSchema = z.object({
   CHEAPSHARK_METACRITIC_PAGES: pages(8),
   CHEAPSHARK_TOP_PAGES: pages(6),
   CHEAPSHARK_STEAM_PAGES: pages(3),
-  HIDDEN_GAMES_FILE: z.string().default('data/hidden-games.json'),
 });
 
 export type Env = z.infer<typeof envSchema>;

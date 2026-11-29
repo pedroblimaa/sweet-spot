@@ -1,48 +1,48 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import type { HiddenGame } from '@contract';
-import { firstValueFrom } from 'rxjs';
+import { Injectable, computed, effect, signal } from '@angular/core';
 
-const URL = '/api/hidden';
+export interface HiddenGame {
+  id: string;
+  title: string;
+  hiddenAt: string;
+}
 
-/**
- * Games marked "não me interessa". The list changes on screen first and the
- * API call follows; a failed call puts the list back.
- */
+const STORAGE_KEY = 'game-deals:hidden';
+
+/** Games marked "não me interessa", kept in this browser between visits. */
 @Injectable({ providedIn: 'root' })
 export class HiddenGamesStore {
-  private readonly http = inject(HttpClient);
-  private readonly list = signal<HiddenGame[]>([]);
+  private readonly list = signal<HiddenGame[]>(readStored());
 
   readonly games = this.list.asReadonly();
   readonly ids = computed(() => new Set(this.list().map((game) => game.id)));
 
   constructor() {
-    firstValueFrom(this.http.get<HiddenGame[]>(URL))
-      .then((games) => this.list.set(games))
-      .catch(() => undefined); // API down: start empty, the ranking page shows the error
+    effect(() => writeStored(this.list()));
   }
 
-  async hide(id: string, title: string): Promise<void> {
-    const optimistic: HiddenGame = { id, title, hiddenAt: new Date().toISOString() };
-    this.list.update((games) => [optimistic, ...games]);
-    try {
-      const saved = await firstValueFrom(this.http.put<HiddenGame>(`${URL}/${id}`, { title }));
-      this.list.update((games) => games.map((game) => (game === optimistic ? saved : game)));
-    } catch (error) {
-      this.list.update((games) => games.filter((game) => game !== optimistic));
-      throw error;
-    }
+  hide(id: string, title: string): void {
+    if (this.ids().has(id)) return;
+    this.list.update((games) => [{ id, title, hiddenAt: new Date().toISOString() }, ...games]);
   }
 
-  async unhide(id: string): Promise<void> {
-    const before = this.list();
+  unhide(id: string): void {
     this.list.update((games) => games.filter((game) => game.id !== id));
-    try {
-      await firstValueFrom(this.http.delete<void>(`${URL}/${id}`));
-    } catch (error) {
-      this.list.set(before);
-      throw error;
-    }
+  }
+}
+
+function readStored(): HiddenGame[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    return Array.isArray(stored) ? (stored as HiddenGame[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStored(games: HiddenGame[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+  } catch {
+    // Storage blocked (private window): the list just won't survive a reload.
   }
 }

@@ -3,7 +3,6 @@ import type { DealsResponse, Quality, RankedDeal, SourceStatus } from './deal.co
 import { assembleDeal, type Enrichment } from './deal-assembler.js';
 import { dealsQuery, type DealsQuery } from './deals.query.js';
 import { groupCandidates, type GameCandidate } from './game-candidates.js';
-import { HiddenGamesRepository } from '../hidden/hidden-games.repository.js';
 import { rateQuality } from '../ranking/quality.js';
 import { CheapsharkClient, type CheapsharkDeal } from '../sources/cheapshark/cheapshark.client.js';
 import { ExchangeRateClient } from '../sources/exchange/exchange-rate.client.js';
@@ -33,7 +32,6 @@ export class DealsService implements OnApplicationBootstrap {
     private readonly itad: ItadClient,
     private readonly ggdeals: GgDealsClient,
     private readonly exchange: ExchangeRateClient,
-    private readonly hidden: HiddenGamesRepository,
   ) {}
 
   /** Fills the caches in the background so the first page load is quick. */
@@ -45,15 +43,9 @@ export class DealsService implements OnApplicationBootstrap {
   }
 
   async rank(query: DealsQuery): Promise<DealsResponse> {
-    const [pool, hiddenIds, rate] = await Promise.all([
-      this.cheapshark.candidatePool(),
-      this.hidden.ids(),
-      this.exchange.usdToBrl(),
-    ]);
+    const [pool, rate] = await Promise.all([this.cheapshark.candidatePool(), this.exchange.usdToBrl()]);
 
-    const rated = this.ratedGames(pool).filter(
-      ({ game, quality }) => quality.score >= query.minScore && !hiddenIds.has(game.id),
-    );
+    const rated = this.ratedGames(pool).filter(({ quality }) => quality.score >= query.minScore);
     const { enrichments, sources } = await this.enrich(rated.map((entry) => entry.game));
     const options = { minDiscount: query.minDiscount, stores: new Set(query.stores), usdToBrl: rate?.rate ?? null };
 

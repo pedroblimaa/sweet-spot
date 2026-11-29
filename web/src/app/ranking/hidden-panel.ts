@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { HiddenGame } from '@contract';
+import type { HiddenGame } from '../core/hidden-games.store';
 
 @Component({
   selector: 'app-hidden-panel',

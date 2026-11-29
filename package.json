@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.0"
   }
 }

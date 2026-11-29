@@ -87,9 +87,3 @@ export interface DealsResponse {
   candidates: number;
   deals: RankedDeal[];
 }
-
-export interface HiddenGame {
-  id: string;
-  title: string;
-  hiddenAt: string;
-}

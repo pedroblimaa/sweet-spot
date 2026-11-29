@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HOUR, MINUTE, TtlCache } from '../../common/cache/ttl-cache.js';
-import { createLimiter, fetchJson } from '../../common/http/fetch-json.js';
+import { chunk, createLimiter, fetchJson } from '../../common/http/fetch-json.js';
+import { collectWithin, type BudgetedResult } from '../../common/http/within-budget.js';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.js';
 import { CHEAPSHARK_STORE_IDS } from '../../stores/store-catalog.js';
@@ -74,16 +75,23 @@ export class CheapsharkClient {
   }
 
   /** All-time lowest USD price per CheapShark game id. */
-  historicalLows(gameIds: readonly string[]): Promise<Map<string, number>> {
-    return this.lowCache.getMany(gameIds, GAMES_PER_LOOKUP, async (ids) => {
-      const response = await this.limit(() => fetchJson<GameLookupResponse>(`${BASE_URL}/games?ids=${ids.join(',')}`));
-      const lows = new Map<string, number>();
-      for (const id of ids) {
-        const price = Number(response[id]?.cheapestPriceEver?.price);
-        if (price > 0) lows.set(id, price);
-      }
-      return lows;
-    });
+  /**
+   * All-time lowest US price per game. CheapShark can get slow under load, so
+   * this waits at most `budgetMs`; slower lookups finish into the cache.
+   */
+  historicalLows(gameIds: readonly string[], budgetMs: number): Promise<BudgetedResult<number>> {
+    const batches = chunk([...new Set(gameIds)], GAMES_PER_LOOKUP).map((batch) =>
+      this.lowCache.getMany(batch, GAMES_PER_LOOKUP, async (ids) => {
+        const response = await this.limit(() => fetchJson<GameLookupResponse>(`${BASE_URL}/games?ids=${ids.join(',')}`));
+        const lows = new Map<string, number>();
+        for (const id of ids) {
+          const price = Number(response[id]?.cheapestPriceEver?.price);
+          if (price > 0) lows.set(id, price);
+        }
+        return lows;
+      }),
+    );
+    return collectWithin(batches, budgetMs);
   }
 
   dealUrl(dealId: string): string {

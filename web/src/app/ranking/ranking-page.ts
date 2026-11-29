@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import type { DealsResponse, RankedDeal, StoreInfo } from '@contract';
 import { STORES_URL, dealsRequest } from '../core/deals-api';
 import { HiddenGamesStore, type HiddenGame } from '../core/hidden-games.store';
@@ -13,6 +13,9 @@ import { SourceList } from './source-list';
 import { Tip } from '../shared/tip';
 
 const TOAST_MS = 6000;
+/** An incomplete ranking (a slow source still loading on the server) is asked for again after this. */
+const REFRESH_MS = 15_000;
+const MAX_REFRESHES = 4;
 /** More genre chips than this crowd the bar; rarer genres get none. */
 const MAX_GENRE_CHIPS = 8;
 interface Toast {
@@ -94,6 +97,32 @@ export class RankingPage {
   protected readonly hiddenOpen = signal(false);
   protected readonly toast = signal<Toast | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** True while re-asking for an incomplete ranking; the list stays fully visible meanwhile. */
+  protected readonly refreshing = signal(false);
+  private refreshes = 0;
+
+  constructor() {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // New filters start a fresh round of refreshes.
+    effect(() => {
+      this.filters.filters();
+      this.refreshes = 0;
+    });
+    effect(() => {
+      if (!this.deals.hasValue()) return;
+      const complete = this.deals.value().complete;
+      this.refreshing.set(false);
+      clearTimeout(timer);
+      if (complete || this.refreshes >= MAX_REFRESHES) return;
+      timer = setTimeout(() => {
+        this.refreshes++;
+        this.refreshing.set(true);
+        this.deals.reload();
+      }, REFRESH_MS);
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+  }
 
   /** "/" jumps to the search box, as on most stores, unless the user is already typing. */
   protected focusSearch(event: KeyboardEvent): void {

@@ -85,7 +85,7 @@
     }
 
     @if (shownDeals().length) {
-      <ol class="grid" [class.as-list]="filters.view() === 'list'" [class.stale]="deals.isLoading()">
+      <ol class="grid" [class.as-list]="filters.view() === 'list'" [class.stale]="deals.isLoading() && !refreshing()">
         @for (deal of shownDeals(); track deal.id; let i = $index) {
           <li [style.--i]="i" animate.enter="card-in" animate.leave="card-out">
             <app-deal-card

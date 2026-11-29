@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import type { DealsResponse, Quality, RankedDeal, SourceStatus } from './deal.contract.js';
 import { assembleDeal, type Enrichment } from './deal-assembler.js';
+import { sleep } from '../common/http/fetch-json.js';
 import { dealsQuery, type DealsQuery } from './deals.query.js';
 import { groupCandidates, type GameCandidate } from './game-candidates.js';
 import { rateQuality } from '../ranking/quality.js';
@@ -14,8 +15,13 @@ import { SteamStoreClient } from '../sources/steam/steam-store.client.js';
 const LOWEST_SCORE_CUT = 60;
 /** Sources slower than this get a log line, so a stalled upstream is easy to spot. */
 const SLOW_SOURCE_MS = 3_000;
-/** How long the response waits on Steam genres; the rest fill in on the next request. */
+/**
+ * How long a response waits on the slow, optional sources. What isn't back by
+ * then keeps loading into the caches, and the response says it's incomplete.
+ */
+const HISTORY_BUDGET_MS = 6_000;
 const GENRES_BUDGET_MS = 1_500;
+const RATE_BUDGET_MS = 4_000;
 
 interface RatedGame {
   game: GameCandidate;
@@ -45,11 +51,15 @@ export class DealsService implements OnApplicationBootstrap {
   }
 
   async rank(query: DealsQuery): Promise<DealsResponse> {
-    const [pool, rate] = await Promise.all([this.cheapshark.candidatePool(), this.exchange.usdToBrl()]);
+    const [pool, rate] = await Promise.all([
+      this.cheapshark.candidatePool(),
+      Promise.race([this.exchange.usdToBrl(), sleep(RATE_BUDGET_MS).then(() => undefined)]),
+    ]);
 
     const rated = this.ratedGames(pool).filter(({ quality }) => quality.score >= query.minScore);
-    const { enrichments, sources } = await this.enrich(rated.map((entry) => entry.game));
+    const { enrichments, sources, complete: enriched } = await this.enrich(rated.map((entry) => entry.game));
     const options = { minDiscount: query.minDiscount, stores: new Set(query.stores), usdToBrl: rate?.rate ?? null };
+    // undefined: the rate was still loading at the deadline; null: it failed.
 
     const ranked = rated
       .flatMap(({ game, quality }) => {
@@ -58,22 +68,23 @@ export class DealsService implements OnApplicationBootstrap {
       })
       .sort((a, b) => b.deal.rank.score - a.deal.rank.score);
 
-    const deals = await this.withGenres(onePerEdition(ranked, query.limit));
+    const { deals, complete: withAllGenres } = await this.withGenres(onePerEdition(ranked, query.limit));
 
     return {
       generatedAt: new Date().toISOString(),
-      usdToBrl: rate,
+      usdToBrl: rate ?? null,
       sources,
       candidates: rated.length,
+      complete: enriched && withAllGenres && rate !== undefined,
       deals,
     };
   }
 
   /** Genres are only fetched for the games that made the list, one Steam call each. */
-  private async withGenres(deals: RankedDeal[]): Promise<RankedDeal[]> {
+  private async withGenres(deals: RankedDeal[]): Promise<{ deals: RankedDeal[]; complete: boolean }> {
     const appIds = deals.flatMap((deal) => (deal.steamAppId ? [deal.steamAppId] : []));
-    const genres = await this.steam.genres(appIds, GENRES_BUDGET_MS);
-    return deals.map((deal) => ({ ...deal, genres: genres.get(deal.steamAppId ?? '') ?? [] }));
+    const { values, complete } = await this.steam.genres(appIds, GENRES_BUDGET_MS);
+    return { deals: deals.map((deal) => ({ ...deal, genres: values.get(deal.steamAppId ?? '') ?? [] })), complete };
   }
 
   private ratedGames(pool: CheapsharkDeal[]): RatedGame[] {
@@ -92,7 +103,9 @@ export class DealsService implements OnApplicationBootstrap {
    * Asks every optional source in parallel. A source that fails is logged and
    * reported as off; the ranking still comes back with what the others gave.
    */
-  private async enrich(games: readonly GameCandidate[]): Promise<{ enrichments: Map<string, Enrichment>; sources: SourceStatus }> {
+  private async enrich(
+    games: readonly GameCandidate[],
+  ): Promise<{ enrichments: Map<string, Enrichment>; sources: SourceStatus; complete: boolean }> {
     const appIds = [...new Set(games.flatMap((game) => (game.steamAppId ? [game.steamAppId] : [])))];
     const settle = async <T>(name: string, load: Promise<Map<string, T>>): Promise<Map<string, T> | null> => {
       const started = Date.now();
@@ -108,7 +121,10 @@ export class DealsService implements OnApplicationBootstrap {
     };
 
     const [lows, steamBr, itad, keyshops] = await Promise.all([
-      settle('CheapShark history', this.cheapshark.historicalLows(games.map((game) => game.cheapsharkGameId))),
+      this.cheapshark.historicalLows(
+        games.map((game) => game.cheapsharkGameId),
+        HISTORY_BUDGET_MS,
+      ),
       settle('Steam BR', this.steam.brazilPrices(appIds)),
       settle('IsThereAnyDeal', this.itad.brazilPrices(appIds)),
       settle('GG.deals', this.ggdeals.keyshopPrices(appIds)),
@@ -118,15 +134,18 @@ export class DealsService implements OnApplicationBootstrap {
     for (const game of games) {
       const appId = game.steamAppId ?? '';
       enrichments.set(game.id, {
-        cheapsharkLowUsd: lows?.get(game.cheapsharkGameId),
+        cheapsharkLowUsd: lows.values.get(game.cheapsharkGameId),
         steamBr: steamBr?.get(appId),
         itad: itad?.get(appId),
         keyshop: keyshops?.get(appId),
       });
     }
 
+    if (!lows.complete) this.logger.log(`CheapShark history incomplete after ${HISTORY_BUDGET_MS} ms; answering without it`);
+
     return {
       enrichments,
+      complete: lows.complete,
       sources: {
         cheapshark: true,
         steamBr: steamBr !== null,

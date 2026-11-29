@@ -1,6 +1,6 @@
 # Deploy na Vercel
 
-Produção: https://vale-a-promo.vercel.app (projeto `vale-a-promo`).
+Produção: https://sweet-spot-games.vercel.app (projeto `sweet-spot-games`). O endereço antigo, vale-a-promo.vercel.app, ainda aponta para o mesmo site.
 
 ## Como está montado
 
@@ -33,7 +33,7 @@ Variável nova só vale depois de um deploy novo.
 
 ```bash
 npx vercel@latest deploy --prod
-curl https://vale-a-promo.vercel.app/api/health          # {"ok":true} = API de pé
+curl https://sweet-spot-games.vercel.app/api/health          # {"ok":true} = API de pé
 npx vercel@latest logs --since 15m --deployment <dpl_id>  # logs da função
 npx vercel@latest inspect <dpl_id> --logs                 # log do build
 ```
@@ -67,4 +67,4 @@ Quando os dois bugs fecharem, dá para voltar ao zero-config: apagar `build:verc
 
 - `vercel build` local falha com `EPERM ... symlink`. Teste o bundle direto: copie `api/vercel/main.cjs` para uma pasta vazia e rode `PORT=3999 node main.cjs`.
 - No Git Bash, use `/c/Dev/game-deals`, não `C:\Dev\game-deals` (as barras somem).
-- `vercel link` dentro de `api/` religa a **raiz** do repo a outro projeto. Rode `link` e `deploy` só na raiz e confira `.vercel/project.json` (`"projectName":"vale-a-promo"`).
+- `vercel link` dentro de `api/` religa a **raiz** do repo a outro projeto. Rode `link` e `deploy` só na raiz e confira `.vercel/project.json` (`"projectName":"sweet-spot-games"`).

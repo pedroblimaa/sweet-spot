@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { HOUR, TtlCache } from '../../common/cache/ttl-cache.js';
-import { createLimiter, fetchJson, sleep } from '../../common/http/fetch-json.js';
+import { createLimiter, fetchJson } from '../../common/http/fetch-json.js';
+import { collectWithin, type BudgetedResult } from '../../common/http/within-budget.js';
 
 /** Steam answers price-only lookups for many apps at once; keep batches modest. */
 const APPS_PER_REQUEST = 40;
@@ -52,8 +53,7 @@ export class SteamStoreClient {
    * by anything but price, so this waits at most `budgetMs`: apps still loading
    * are left out now and come from the cache on the next call.
    */
-  async genres(appIds: readonly string[], budgetMs: number): Promise<Map<string, string[]>> {
-    const found = new Map<string, string[]>();
+  genres(appIds: readonly string[], budgetMs: number): Promise<BudgetedResult<string[]>> {
     const loads = [...new Set(appIds)].map((id) =>
       this.genreCache
         .getOrLoad(id, () =>
@@ -61,13 +61,9 @@ export class SteamStoreClient {
             fetchJson<GenresResponse>(`https://store.steampowered.com/api/appdetails?appids=${id}&l=brazilian&filters=genres`),
           ).then((response) => toGenres(response[id])),
         )
-        .then((genres) => {
-          if (genres.length) found.set(id, genres);
-        })
-        .catch(() => undefined),
+        .then((genres) => new Map(genres.length ? [[id, genres]] : [])),
     );
-    await Promise.race([Promise.all(loads), sleep(budgetMs)]);
-    return new Map(found);
+    return collectWithin(loads, budgetMs);
   }
 }
 

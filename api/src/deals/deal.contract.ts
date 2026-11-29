@@ -87,5 +87,10 @@ export interface DealsResponse {
   usdToBrl: { rate: number; date: string } | null;
   sources: SourceStatus;
   candidates: number;
+  /**
+   * False when a slow source (price history, genres, exchange rate) didn't
+   * answer in time. The ranking is still usable; asking again shortly gets the rest.
+   */
+  complete: boolean;
   deals: RankedDeal[];
 }

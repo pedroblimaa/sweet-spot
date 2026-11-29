@@ -51,12 +51,14 @@ export class DealCard {
     return [releaseYear, genres.join(', ')].filter(Boolean).join(' · ');
   });
   protected readonly rankTitle = computed(() => {
-    const { rank, quality } = this.deal();
+    const { rank } = this.deal();
     const pct = (share: number): number => Math.round(share * 100);
     return [
       `Pontuação ${oneDecimal.format(rank.score)}`,
-      `Jogo ${pct(rank.quality)}% · Preço ${pct(rank.deal)}%`,
-      `Nota (Metacritic + Steam): ${oneDecimal.format(quality.score)}`,
+      `Qualidade: ${pct(rank.quality)}/100`,
+      `Popularidade: ${pct(rank.popularity)}/100`,
+      `Desconto: ${pct(rank.deal)}%`,
+      'Menor histórico desempata pontuações iguais',
     ].join('\n');
   });
   protected readonly steamTitle = computed(() => {

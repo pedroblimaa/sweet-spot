@@ -1,5 +1,4 @@
 import { rateQuality, wilsonLowerBound } from './quality.js';
-import { isAtHistoricalLow, rankScore } from './rank-score.js';
 import { editionKey, isExtraContent } from './titles.js';
 
 describe('wilsonLowerBound', () => {
@@ -13,7 +12,12 @@ describe('wilsonLowerBound', () => {
 });
 
 describe('rateQuality', () => {
-  const base = { metacritic: null, steamPercent: null, steamCount: 0, steamLabel: null };
+  const base = {
+    metacritic: null,
+    steamPercent: null,
+    steamCount: 0,
+    steamLabel: null,
+  };
 
   it('returns null without any usable score', () => {
     expect(rateQuality(base)).toBeNull();
@@ -24,37 +28,38 @@ describe('rateQuality', () => {
     expect(rateQuality({ ...base, metacritic: 88 })?.score).toBe(88);
   });
 
-  it('asks a Steam-only game for about 90% to clear an 80 cut', () => {
-    expect(rateQuality({ ...base, steamPercent: 92, steamCount: 50_000 })!.score).toBeGreaterThanOrEqual(80);
-    expect(rateQuality({ ...base, steamPercent: 86, steamCount: 50_000 })!.score).toBeLessThan(80);
-  });
-});
-
-describe('rankScore', () => {
-  it('sinks a great game at a tiny discount below a good game at its all-time low', () => {
-    const greatAt5 = rankScore(95, 5, 0.3);
-    const goodAtLow = rankScore(82, 70, 1);
-    expect(goodAtLow.score).toBeGreaterThan(greatAt5.score);
+  it('uses Steam on its own scale when Metacritic is missing', () => {
+    expect(rateQuality({ ...base, steamPercent: 86, steamCount: 50_000 })!.score).toBe(85.7);
   });
 
-  it('prefers the same discount when it is the all-time low', () => {
-    expect(rankScore(85, 50, 1).score).toBeGreaterThan(rankScore(85, 50, 0.4).score);
+  it('balances Metacritic and trusted Steam reviews equally', () => {
+    expect(
+      rateQuality({
+        ...base,
+        metacritic: 80,
+        steamPercent: 100,
+        steamCount: 200,
+      })!.score,
+    ).toBe(89.1);
   });
 
-  it('falls back to the plain discount without history', () => {
-    expect(rankScore(100, 60, null).deal).toBe(0.6);
-  });
-
-  it('clamps a stale history above the current price', () => {
-    expect(rankScore(90, 50, 1.4).historyRatio).toBe(1);
-    expect(isAtHistoricalLow(0.99)).toBe(true);
-    expect(isAtHistoricalLow(0.9)).toBe(false);
+  it('ignores a Steam percentage below the minimum review count', () => {
+    expect(
+      rateQuality({
+        ...base,
+        metacritic: 80,
+        steamPercent: 100,
+        steamCount: 199,
+      })!.score,
+    ).toBe(80);
   });
 });
 
 describe('titles', () => {
   it('collapses editions of one game', () => {
-    expect(editionKey('The Witcher 3: Wild Hunt - Game of the Year Edition')).toBe(editionKey('The Witcher 3: Wild Hunt'));
+    expect(editionKey('The Witcher 3: Wild Hunt - Game of the Year Edition')).toBe(
+      editionKey('The Witcher 3: Wild Hunt'),
+    );
     expect(editionKey('DOOM Eternal Deluxe Edition')).toBe(editionKey('DOOM Eternal'));
   });
 

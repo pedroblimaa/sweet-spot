@@ -48,11 +48,13 @@ export interface Quality {
 export interface RankBreakdown {
   /** 0–100, what the list is sorted by. */
   score: number;
-  /** 0–1 share coming from how good the game is. */
+  /** 0–1 quality rating before its weight; also used by the minimum-score filter. */
   quality: number;
-  /** 0–1 share coming from how good this price is. */
+  /** 0–1 log-scaled Steam review count before its weight. */
+  popularity: number;
+  /** 0–1 discount before its weight; excludes price history. */
   deal: number;
-  /** 1 means the price is at its all-time low. */
+  /** 1 means the price is at its all-time low. Only breaks score ties. */
   historyRatio: number | null;
 }
 

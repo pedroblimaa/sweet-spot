@@ -27,6 +27,8 @@ describe('assembleDeal', () => {
     expect(deal.best.storeKey).toBe('gmg');
     expect(deal.atHistoricalLow).toBe(true);
     expect(deal.otherOffers.map((o) => o.storeKey)).toEqual(['steam']);
+    expect(deal.rank.score).toBe(83);
+    expect(deal.rank.popularity).toBe(0.6);
   });
 
   it('swaps in the Brazilian Steam price and compares in reais', () => {

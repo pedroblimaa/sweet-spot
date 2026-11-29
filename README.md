@@ -1,7 +1,7 @@
 # Sweet Spot
 
-Ranking de promoções de jogos de PC. Ordena pelo que importa: **jogo bom × preço bom de verdade**.
-Um jogo nota 95 com 5% de desconto fica lá embaixo; um jogo nota 85 no menor preço da história sobe.
+Ranking de promoções de jogos de PC. Combina **qualidade, popularidade e desconto**.
+As notas do Metacritic e da Steam valem 30% cada, a popularidade vale 15% e o desconto, 25%.
 
 ## Rodar
 
@@ -16,9 +16,11 @@ A primeira busca leva de 10 a 40 s (puxa ~800 ofertas do CheapShark); depois fic
 
 | Etapa | Regra | Onde |
 |---|---|---|
-| Nota | Metacritic (60%) + Steam (40%). A % da Steam usa o limite inferior de Wilson (98% de 50 reviews < 94% de 200 mil) e desconta 10 pontos para ficar na escala do Metacritic | `api/src/ranking/quality.ts` |
-| Preço | 40% desconto + 60% proximidade do menor preço histórico | `api/src/ranking/rank-score.ts` |
-| Posição | `100 × qualidade^0.75 × preço` | `rank-score.ts` |
+| Pesos | Mapa único: Metacritic 30%, Steam 30%, popularidade 15%, desconto 25% | `api/src/ranking/ranking-policy.ts` |
+| Qualidade | Média das duas notas; Steam ajustada pelo limite inferior de Wilson, com pelo menos 200 avaliações. Sem desconto fixo de pontos. Se faltar uma nota, a outra assume os 60% de qualidade | `api/src/ranking/quality.ts` |
+| Popularidade | Escala logarítmica: 100 avaliações = 20; 1 mil = 40; 10 mil = 60; 100 mil = 80; 1 milhão ou mais = 100. Até 10 = 0 | `api/src/ranking/popularity.ts` |
+| Posição | Soma ponderada dos quatro fatores, de 0 a 100, arredondada a uma casa. O filtro de nota mínima considera só a qualidade | `api/src/ranking/rank-score.ts` |
+| Histórico | Mantém o selo; desempata pontuações iguais pela proximidade do menor preço. Histórico conhecido vem antes do desconhecido; id resolve os empates restantes | `api/src/ranking/rank-score.ts` |
 | Limpeza | Sem DLC/trilha sonora/expansão, uma entrada por jogo (edições GOTY/Deluxe juntas), "Não me interessa" some de vez (lista salva no navegador) | `titles.ts`, `game-candidates.ts`, `hidden-games.store.ts` |
 
 ## Fontes

@@ -45,7 +45,7 @@ export function assembleDeal(
 
   const historyRatio =
     priced.historicalLow && priced.comparablePrice ? priced.historicalLow.amount / priced.comparablePrice : null;
-  const rank = rankScore(quality.score, best.cutPercent, historyRatio);
+  const rank = rankScore(quality, best.cutPercent, historyRatio);
   const coverUrl = game.steamAppId ? steamHeader(game.steamAppId) : game.thumb;
 
   return {

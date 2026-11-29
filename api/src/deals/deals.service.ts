@@ -5,6 +5,7 @@ import { sleep } from '../common/http/fetch-json.js';
 import { dealsQuery, type DealsQuery } from './deals.query.js';
 import { groupCandidates, type GameCandidate } from './game-candidates.js';
 import { rateQuality } from '../ranking/quality.js';
+import { compareRankedDeals } from '../ranking/rank-score.js';
 import { CheapsharkClient, type CheapsharkDeal } from '../sources/cheapshark/cheapshark.client.js';
 import { ExchangeRateClient } from '../sources/exchange/exchange-rate.client.js';
 import { GgDealsClient } from '../sources/ggdeals/ggdeals.client.js';
@@ -66,7 +67,7 @@ export class DealsService implements OnApplicationBootstrap {
         const deal = assembleDeal(game, quality, enrichments.get(game.id) ?? {}, options);
         return deal ? [{ deal, editionKey: game.editionKey }] : [];
       })
-      .sort((a, b) => b.deal.rank.score - a.deal.rank.score);
+      .sort((a, b) => compareRankedDeals(a.deal, b.deal));
 
     const { deals, complete: withAllGenres } = await this.withGenres(onePerEdition(ranked, query.limit));
 

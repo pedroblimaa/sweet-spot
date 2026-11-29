@@ -21,6 +21,12 @@ export class DealsController {
     return this.deals.rank(query);
   }
 
+  /** Answers without login (see proxy.ts) so a deploy can be checked from the command line. */
+  @Get('health')
+  health(): { ok: true } {
+    return { ok: true };
+  }
+
   @Get('stores')
   stores(): StoreInfo[] {
     return STORES.map((store) => toStoreInfo(store, this.itad.enabled));

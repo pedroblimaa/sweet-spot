@@ -9,7 +9,12 @@ import { timingSafeEqual } from 'node:crypto';
  * Credentials come from SITE_USER and SITE_PASSWORD in the Vercel project's
  * environment variables. Without them the site stays closed.
  */
+/** Says only "the API booted"; no prices, no upstream calls. */
+const PUBLIC_PATHS = new Set(['/api/health']);
+
 export default function proxy(request: Request): Response {
+  if (PUBLIC_PATHS.has(new URL(request.url).pathname)) return next();
+
   const user = process.env.SITE_USER;
   const password = process.env.SITE_PASSWORD;
   if (!user || !password) {

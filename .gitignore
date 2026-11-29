@@ -13,3 +13,4 @@ api/data/
 .vercel
 .env*
 api/vercel/
+api/.vercel-build/

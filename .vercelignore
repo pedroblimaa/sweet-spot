@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+api/dist
+api/.vercel-build
+api/vercel
+web/dist
+web/.angular
+**/*.tsbuildinfo

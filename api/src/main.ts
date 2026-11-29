@@ -1,11 +1,7 @@
-import { StandardSchemaValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
-
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
-  await app.listen(process.env.PORT ?? 3000);
-}
-void bootstrap();
+/**
+ * Vercel entrypoint (vercel.json → services.api). It only loads the
+ * self-contained bundle that `npm run build:vercel` writes, because the Vercel
+ * Services builder drops node_modules for decorated NestJS files
+ * (vercel/vercel#17712). Local runs start from server.ts instead.
+ */
+require('../vercel/main.cjs');

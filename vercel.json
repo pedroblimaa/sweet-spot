@@ -6,7 +6,8 @@
       "root": "api/",
       "framework": "nestjs",
       "buildCommand": "npm run build:vercel",
-      "entrypoint": "vercel/main.cjs"
+      "entrypoint": "src/main.ts",
+      "outputDirectory": "."
     }
   },
   "proxy": { "entrypoint": "proxy.ts" },

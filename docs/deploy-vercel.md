@@ -18,7 +18,8 @@ A única rota liberada é `/api/health`, que só diz que a API subiu.
 
 | Variável | Obrigatória | Para quê |
 |---|---|---|
-| `SITE_USER`, `SITE_PASSWORD` | sim | Login do site. Sem elas tudo responde 503 |
+| `SITE_USER`, `SITE_PASSWORD` | sim | Login do dono do site. Sem nenhum login tudo responde 503 |
+| `SITE_USERS` | não | Mais logins, no formato `usuario:senha,usuario2:senha2`. Para tirar o acesso de alguém, apague o par e faça um deploy novo |
 | `ITAD_API_KEY` | não | Preços em reais, Nuuvem e Humble |
 | `GGDEALS_API_KEY` | não | Preço em key shop |
 

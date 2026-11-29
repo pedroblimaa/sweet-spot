@@ -10,7 +10,7 @@ npm run setup   # primeira vez: instala raiz, api e web
 npm run dev     # API em :3000 e site em http://localhost:4200
 ```
 
-A primeira busca leva uns 20 s (puxa ~800 ofertas do CheapShark); depois fica em cache por 30 min.
+A primeira busca leva de 10 a 40 s (puxa ~800 ofertas do CheapShark); depois fica em cache por 30 min.
 
 ## Como o ranking funciona
 
@@ -45,13 +45,4 @@ web/  Angular 22 zoneless: core/ (API, filtros, ocultos, dinheiro), ranking/ (p�
 
 ## Deploy na Vercel
 
-Um projeto só, com dois [services](https://vercel.com/docs/services) (`vercel.json`): `web` (Angular) atende o site e `api` (NestJS) atende `/api/*`.
-O `proxy.ts` pede usuário e senha antes de qualquer página ou chamada.
-
-Variáveis de ambiente do projeto na Vercel:
-
-| Variável | Obrigatória | Para quê |
-|---|---|---|
-| `SITE_USER`, `SITE_PASSWORD` | sim | Login do site. Sem elas o site responde 503 |
-| `ITAD_API_KEY` | não | Mesma chave do `api/.env` |
-| `GGDEALS_API_KEY` | não | Mesma chave do `api/.env` |
+Um projeto com dois services (`web` e `api`) atrás de login. Variáveis, comandos e o porquê do bundle da API: [docs/deploy-vercel.md](docs/deploy-vercel.md).

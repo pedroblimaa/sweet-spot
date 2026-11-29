@@ -25,8 +25,8 @@ Validation works with Zod, Valibot, ArkType or any other Standard Schema library
 
 A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
 
-Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
+Nest's packages are ESM only, but this API compiles to CommonJS on purpose (Vercel needs it, see `../docs/deploy-vercel.md`): relative imports still end in `.js`, there is no top-level `await`, and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app under the `/api` prefix and listens on `PORT` (3000 by default); `src/app.module.ts` wires the deals, hidden-games and price-source providers. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/server.ts` creates the app under the `/api` prefix and listens on `PORT` (3000 by default); `src/main.ts` is only the Vercel entry that loads the bundle. `src/app.module.ts` wires the deals controller and the price-source clients. Unit tests sit beside the code as `*.spec.ts` and run with `npm test` (Vitest); there are no e2e tests yet (`*.e2e-spec.ts`, `npm run test:e2e`). Project conventions are in `../AGENTS.md`.
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.

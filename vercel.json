@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "web": { "root": "web/" },
-    "api": { "root": "api/" }
+    "web": { "root": "web/", "framework": "angular" },
+    "api": { "root": "api/", "framework": "nestjs" }
   },
   "proxy": { "entrypoint": "proxy.ts" },
   "rewrites": [

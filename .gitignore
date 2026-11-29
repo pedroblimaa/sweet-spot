@@ -5,3 +5,10 @@ coverage/
 *.tsbuildinfo
 .env
 api/data/
+
+.vercel
+.env*
+!.env.example
+
+.vercel
+.env*

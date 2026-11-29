@@ -1,0 +1,111 @@
+@use 'mixins' as *;
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+
+.sliders {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.slider {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.slider-head {
+  @include eyebrow;
+  display: flex;
+  justify-content: space-between;
+
+  output {
+    font-family: var(--font-data);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1.5rem;
+  min-width: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  @include eyebrow;
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  &.on {
+    color: var(--ink);
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+}
+
+.reset {
+  @include button-link;
+  padding-block: 0.3rem;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,108 @@
+@let data = ranking();
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brand">
+      <h1>Vale a Promo</h1>
+      <p>
+        Jogos bem avaliados em promoção de verdade: quanto melhor o jogo e mais perto do menor preço da história, mais alto ele fica.
+      </p>
+    </div>
+    <div class="meta">
+      @if (data) {
+        <ul class="sources" aria-label="Fontes de preço">
+          <li [class.on]="data.sources.cheapshark">CheapShark</li>
+          <li [class.on]="data.sources.steamBr">Steam BR</li>
+          <li [class.on]="data.sources.itad" [title]="data.sources.itad ? '' : 'Coloque ITAD_API_KEY no api/.env'">IsThereAnyDeal</li>
+          <li [class.on]="data.sources.ggdeals" [title]="data.sources.ggdeals ? '' : 'Coloque GGDEALS_API_KEY no api/.env'">GG.deals</li>
+        </ul>
+      }
+      <button type="button" class="hidden-toggle" (click)="panelOpen.set(true)">
+        Ocultos <span class="count">{{ hidden.games().length }}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="filters" aria-label="Filtros">
+  <div class="wrap">
+    <app-filter-bar
+      [filters]="filters.filters()"
+      [stores]="storeList()"
+      (changed)="filters.update($event)"
+      (reset)="filters.reset()"
+    />
+  </div>
+  <div class="progress" [class.active]="deals.isLoading()" aria-hidden="true"></div>
+</section>
+
+<main class="wrap list-area">
+  @if (data) {
+    <p class="summary">
+      <strong>{{ visibleDeals().length }}</strong> jogos passaram no corte, de {{ data.candidates }} com nota suficiente.
+      Atualizado às {{ data.generatedAt | date: 'HH:mm' }}.
+      @if (data.usdToBrl; as rate) {
+        Dólar a {{ rate.rate | currency: 'BRL' }}.
+      }
+      @if (deals.error()) {
+        <span class="stale-note">Não consegui atualizar; esta é a última lista. <button type="button" (click)="deals.reload()">Tentar de novo</button></span>
+      }
+    </p>
+
+    @if (visibleDeals().length) {
+      <ol class="list" [class.stale]="deals.isLoading()">
+        @for (deal of visibleDeals(); track deal.id; let i = $index) {
+          <li [style.--i]="i" animate.enter="card-in" animate.leave="card-out">
+            <app-deal-card [deal]="deal" [position]="i + 1" [usdToBrl]="data.usdToBrl?.rate ?? null" (hide)="hide($event)" />
+          </li>
+        }
+      </ol>
+    } @else {
+      <div class="state" animate.enter="fade-in">
+        <h2>Nenhuma promoção passou nesse corte</h2>
+        <p>Baixe a nota ou o desconto mínimo, ou ligue mais lojas.</p>
+        <button type="button" (click)="filters.reset()">Restaurar padrão</button>
+      </div>
+    }
+  } @else if (deals.error()) {
+    <div class="state" animate.enter="fade-in">
+      <h2>A API não respondeu</h2>
+      <p>Confira se ela está rodando com <code>npm run dev</code> na pasta do projeto e tente de novo.</p>
+      <button type="button" (click)="deals.reload()">Tentar de novo</button>
+    </div>
+  } @else {
+    <div class="loading" aria-live="polite">
+      <p>Buscando promoções em {{ storeList().length || 'várias' }} lojas. A primeira busca leva alguns segundos; depois fica em cache.</p>
+      @for (row of [1, 2, 3, 4, 5]; track row) {
+        <div class="skeleton" [style.--row]="row"></div>
+      }
+    </div>
+  }
+</main>
+
+<footer class="wrap credits">
+  <span>Fontes</span>
+  <ul>
+    <li><a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a> (preços e Metacritic)</li>
+    <li>Loja Steam (preço em reais)</li>
+    @if (data?.sources?.itad) {
+      <li><a href="https://isthereanydeal.com" target="_blank" rel="noopener">IsThereAnyDeal</a></li>
+    }
+    @if (data?.sources?.ggdeals) {
+      <li><a href="https://gg.deals" target="_blank" rel="noopener">GG.deals</a> (key shops)</li>
+    }
+    <li>Câmbio: Frankfurter (BCE)</li>
+  </ul>
+</footer>
+
+@if (panelOpen()) {
+  <app-hidden-panel [games]="hidden.games()" (restore)="restore($event)" (close)="panelOpen.set(false)" />
+}
+
+@if (toast(); as t) {
+  <div class="toast" role="status" animate.enter="toast-in" animate.leave="toast-out">
+    <span>{{ t.text }}</span>
+    @if (t.undo) {
+      <button type="button" (click)="t.undo(); toast.set(null)">Desfazer</button>
+    }
+  </div>
+}

@@ -1,0 +1,95 @@
+/**
+ * Shapes the API returns. The web app imports this file directly (the
+ * `@contract` path in web/tsconfig.json), so keep it type-only, with no imports.
+ */
+
+export type Currency = 'USD' | 'BRL';
+
+export interface Money {
+  amount: number;
+  currency: Currency;
+}
+
+export type StoreKind = 'official' | 'reseller';
+
+export interface StoreInfo {
+  key: string;
+  name: string;
+  kind: StoreKind;
+  selectedByDefault: boolean;
+  /** False for stores only IsThereAnyDeal lists while its key is not set. */
+  available: boolean;
+}
+
+export interface Offer {
+  storeKey: string;
+  storeName: string;
+  price: Money;
+  regular: Money;
+  cutPercent: number;
+  url: string;
+}
+
+/** Lowest grey-market key shop price; shown beside the ranking, never inside it. */
+export interface KeyshopOffer {
+  price: Money;
+  url: string;
+}
+
+export interface Quality {
+  /** 0–100 blend of Metacritic and Steam reviews; what the cut is checked against. */
+  score: number;
+  metacritic: number | null;
+  steamPercent: number | null;
+  steamCount: number;
+  steamLabel: string | null;
+}
+
+export interface RankBreakdown {
+  /** 0–100, what the list is sorted by. */
+  score: number;
+  /** 0–1 share coming from how good the game is. */
+  quality: number;
+  /** 0–1 share coming from how good this price is. */
+  deal: number;
+  /** 1 means the price is at its all-time low. */
+  historyRatio: number | null;
+}
+
+export interface RankedDeal {
+  id: string;
+  title: string;
+  coverUrl: string;
+  /** Smaller CheapShark capsule for when the Steam header is missing; null when there is no second image. */
+  coverFallbackUrl: string | null;
+  steamAppId: string | null;
+  releaseYear: number | null;
+  quality: Quality;
+  best: Offer;
+  otherOffers: Offer[];
+  historicalLow: Money | null;
+  atHistoricalLow: boolean;
+  keyshop: KeyshopOffer | null;
+  rank: RankBreakdown;
+}
+
+export interface SourceStatus {
+  cheapshark: boolean;
+  steamBr: boolean;
+  itad: boolean;
+  ggdeals: boolean;
+}
+
+export interface DealsResponse {
+  generatedAt: string;
+  usdToBrl: { rate: number; date: string } | null;
+  sources: SourceStatus;
+  candidates: number;
+  deals: RankedDeal[];
+}
+
+export interface HiddenGame {
+  id: string;
+  title: string;
+  hiddenAt: string;
+}

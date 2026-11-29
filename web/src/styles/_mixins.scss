@@ -1,0 +1,59 @@
+// Shared component patterns. Components pull these in with `@use 'mixins' as *;`.
+// Keyframes `fade` and `rise` live in styles.scss, since keyframes are global.
+
+@mixin plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/** Small uppercase label above a control or a group. */
+@mixin eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@mixin display-heading($size) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: $size;
+}
+
+@mixin button-primary {
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--gold);
+  cursor: pointer;
+  transition: filter 150ms var(--ease-out);
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+/** Text-only button: muted until hovered. */
+@mixin button-link($hover: var(--text)) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms var(--ease-out);
+
+  &:hover {
+    color: $hover;
+  }
+}
+
+/** Plays an enter keyframe backwards, so leaving mirrors arriving. */
+@mixin leave($keyframes, $ms: 220ms) {
+  animation: $keyframes $ms var(--ease-in-out) reverse forwards;
+}

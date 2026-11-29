@@ -1,0 +1,63 @@
+<div class="bar">
+  <div class="sliders">
+    <label class="slider" for="min-score">
+      <span class="slider-head">
+        <span>Nota mínima</span>
+        <output for="min-score">{{ minScoreDraft() }}</output>
+      </span>
+      <input
+        #score
+        id="min-score"
+        type="range"
+        min="60"
+        max="95"
+        step="1"
+        [value]="minScoreDraft()"
+        (input)="minScoreDraft.set(score.valueAsNumber)"
+        (change)="changed.emit({ minScore: minScoreDraft() })"
+      />
+    </label>
+
+    <label class="slider" for="min-discount">
+      <span class="slider-head">
+        <span>Desconto mínimo</span>
+        <output for="min-discount">{{ minDiscountDraft() }}%</output>
+      </span>
+      <input
+        #discount
+        id="min-discount"
+        type="range"
+        min="0"
+        max="90"
+        step="5"
+        [value]="minDiscountDraft()"
+        (input)="minDiscountDraft.set(discount.valueAsNumber)"
+        (change)="changed.emit({ minDiscount: minDiscountDraft() })"
+      />
+    </label>
+  </div>
+
+  <div class="stores">
+    @for (group of groups(); track group.label) {
+      <fieldset>
+        <legend>{{ group.label }}</legend>
+        <div class="chips">
+          @for (chip of group.chips; track chip.store.key) {
+            <button
+              type="button"
+              class="chip"
+              [class.on]="chip.on"
+              [disabled]="!chip.store.available"
+              [attr.aria-pressed]="chip.on"
+              [title]="chip.store.available ? chip.store.name : chip.store.name + ' aparece quando a chave do IsThereAnyDeal estiver no api/.env'"
+              (click)="toggle(chip.store)"
+            >
+              {{ chip.store.name }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+    <button type="button" class="reset" (click)="reset.emit()">Restaurar padrão</button>
+  </div>
+</div>

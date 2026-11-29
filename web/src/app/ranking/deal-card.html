@@ -1,0 +1,99 @@
+@let d = deal();
+<article class="card" [class.at-low]="d.atHistoricalLow">
+  <div class="rank" aria-label="Posição {{ position() }}">
+    <span class="rank-number">{{ position() }}</span>
+    <span class="rank-score" title="Pontuação = qualidade × promoção">{{ d.rank.score | number: '1.0-1' }}</span>
+  </div>
+
+  <a class="cover" [href]="d.best.url" target="_blank" rel="noopener">
+    @if (coverStep() === 'title') {
+      <span class="cover-fallback">{{ d.title }}</span>
+    } @else {
+      <img [src]="coverSrc()" [alt]="d.title" loading="lazy" animate.enter="cover-in" (error)="coverFailed()" />
+    }
+  </a>
+
+  <div class="info">
+    <h2 class="title">
+      {{ d.title }}
+      @if (d.releaseYear) {
+        <span class="year">{{ d.releaseYear }}</span>
+      }
+    </h2>
+
+    <ul class="scores" aria-label="Avaliações">
+      @if (d.quality.metacritic !== null) {
+        <li class="metascore" [attr.data-tone]="metacriticTone()" title="Metacritic">
+          <b>{{ d.quality.metacritic }}</b><span>Metacritic</span>
+        </li>
+      }
+      @if (d.quality.steamPercent !== null) {
+        <li class="steam" title="{{ d.quality.steamLabel }}">
+          <b>{{ d.quality.steamPercent }}%</b><span>Steam · {{ steamReviews() }} reviews</span>
+        </li>
+      }
+      <li title="Nota usada no corte: Metacritic e Steam juntos, pesando o número de reviews">
+        <b>{{ d.quality.score | number: '1.0-1' }}</b><span>nota combinada</span>
+      </li>
+    </ul>
+
+    <div class="why" aria-label="Por que está nesta posição">
+      <span class="meter" title="Quanto o jogo é bom">
+        Jogo
+        <span class="meter-track"><span class="meter-fill" [style.--fill]="d.rank.quality"></span></span>
+      </span>
+      <span class="meter" title="Quanto o preço está bom: desconto e distância do menor preço da história">
+        Preço
+        <span class="meter-track"><span class="meter-fill deal" [style.--fill]="d.rank.deal"></span></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="price">
+    <div class="price-main">
+      <span class="cut">−{{ d.best.cutPercent }}%</span>
+      <span class="now">{{ d.best.price.amount | currency: d.best.price.currency }}</span>
+    </div>
+    <div class="price-sub">
+      <s>{{ d.best.regular.amount | currency: d.best.regular.currency }}</s>
+      @if (approx(); as brl) {
+        <span class="approx" title="Conversão pela cotação do dia; o preço regional pode ser diferente">≈ {{ brl | currency: 'BRL' }}</span>
+      }
+    </div>
+
+    @if (d.atHistoricalLow) {
+      <span class="history low">Menor preço da história</span>
+    } @else if (d.historicalLow; as low) {
+      <span class="history">
+        Mínimo: {{ low.amount | currency: low.currency }}
+        @if (timesLow(); as times) { <span class="times">(hoje {{ times | number: '1.1-1' }}×)</span> }
+      </span>
+    }
+
+    @if (d.keyshop; as key) {
+      <a class="keyshop" [href]="key.url" target="_blank" rel="noopener" title="Key shops revendem chaves de terceiros; a chave pode ser revogada">
+        <span class="keyshop-tag">key shop</span> {{ key.price.amount | currency: key.price.currency }}
+      </a>
+    }
+  </div>
+
+  <div class="actions">
+    <a class="buy" [href]="d.best.url" target="_blank" rel="noopener">{{ d.best.storeName }} ↗</a>
+    @if (d.otherOffers.length) {
+      <details class="others">
+        <summary>+{{ d.otherOffers.length }} {{ d.otherOffers.length === 1 ? 'loja' : 'lojas' }}</summary>
+        <ul>
+          @for (offer of d.otherOffers; track offer.storeKey) {
+            <li>
+              <a [href]="offer.url" target="_blank" rel="noopener">
+                <span>{{ offer.storeName }}</span>
+                <span class="other-price">{{ offer.price.amount | currency: offer.price.currency }} <small>−{{ offer.cutPercent }}%</small></span>
+              </a>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+    <button type="button" class="dismiss" (click)="hide.emit(d)">Não me interessa</button>
+  </div>
+</article>

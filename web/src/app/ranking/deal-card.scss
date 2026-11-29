@@ -1,0 +1,391 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 4.5rem 11.5rem minmax(0, 1fr) 12rem 10.5rem;
+  grid-template-areas: 'rank cover info price actions';
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem 1rem 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition:
+    border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+
+  &:hover {
+    background: var(--panel-raised);
+    border-color: color-mix(in srgb, var(--line), var(--text) 18%);
+    transform: translateY(-1px);
+  }
+
+  &.at-low {
+    border-color: color-mix(in srgb, var(--line), var(--gold) 35%);
+  }
+}
+
+.rank {
+  grid-area: rank;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.rank-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 3.1rem;
+  line-height: 0.9;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-score {
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cover {
+  grid-area: cover;
+  display: block;
+  aspect-ratio: 460 / 215;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel-raised);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.cover-in {
+  animation: fade 420ms var(--ease-out);
+}
+
+.cover-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.info {
+  grid-area: info;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.year {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.scores {
+  @include plain-list;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  b {
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+}
+
+.metascore b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  color: #10140f;
+  background: var(--score-high);
+}
+
+.metascore[data-tone='mid'] b {
+  background: var(--score-mid);
+}
+
+.metascore[data-tone='low'] b {
+  background: var(--score-low);
+}
+
+.steam b {
+  color: var(--steam);
+}
+
+.why {
+  display: flex;
+  gap: 1rem;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  @include eyebrow;
+  font-size: 0.72rem;
+}
+
+.meter-track {
+  width: 4.5rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left;
+  transform: scaleX(var(--fill));
+  animation: fill-in 700ms var(--ease-out) both;
+  /* --i is the card's list position, set on the parent <li>. */
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms + 200ms);
+
+  &.deal {
+    background: var(--gold);
+  }
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.price {
+  grid-area: price;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  text-align: right;
+}
+
+.price-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.cut {
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--text);
+}
+
+.now {
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-sub {
+  display: flex;
+  gap: 0.5rem;
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.approx {
+  color: var(--text);
+}
+
+.history {
+  font-size: 0.78rem;
+  color: var(--muted);
+
+  &.low {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+}
+
+.times {
+  font-family: var(--font-data);
+}
+
+.keyshop {
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.keyshop-tag {
+  padding: 0 0.35rem;
+  border: 1px dashed var(--muted);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.actions {
+  grid-area: actions;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: stretch;
+}
+
+.buy {
+  @include button-primary;
+  padding-inline: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.others {
+  font-size: 0.8rem;
+  color: var(--muted);
+
+  summary {
+    cursor: pointer;
+    text-align: center;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  ul {
+    @include plain-list;
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.4rem;
+    animation: rise 220ms var(--ease-out);
+  }
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.2rem 0.3rem;
+    border-radius: 4px;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--text);
+      background: var(--panel-raised);
+    }
+  }
+}
+
+.other-price {
+  font-family: var(--font-data);
+  white-space: nowrap;
+}
+
+.dismiss {
+  @include button-link(var(--score-low));
+  padding: 0.35rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1100px) {
+  .card {
+    grid-template-columns: 3.5rem 10rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rank cover info price'
+      'rank cover info actions';
+  }
+
+  .actions {
+    grid-template-columns: auto auto auto;
+    align-items: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-areas:
+      'rank cover'
+      'rank info'
+      'rank price'
+      'rank actions';
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.9rem 0.9rem 0.9rem 0.25rem;
+  }
+
+  .rank-number {
+    font-size: 2.2rem;
+  }
+
+  .price {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .actions {
+    grid-template-columns: 1fr auto;
+  }
+
+  .others {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

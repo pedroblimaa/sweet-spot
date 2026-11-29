@@ -1,0 +1,92 @@
+/* Layout: one ranked column like a magazine top list; a sticky filter rail on top. */
+:root {
+  /* Color: night-shelf blue ink, warm paper text, one gold for rank and "all-time low". */
+  --ink: #0d1117;
+  --panel: #151a22;
+  --panel-raised: #1b212b;
+  --line: #262d38;
+  --text: #ece7dc;
+  --muted: #8c94a1;
+  --gold: #f0b03f;
+  --gold-soft: rgb(240 176 63 / 14%);
+  /* Semantic, borrowed from Metacritic's own score boxes. */
+  --score-high: #57c46a;
+  --score-mid: #f2c94c;
+  --score-low: #e5564b;
+  --steam: #66c0f4;
+
+  /* Type: condensed poster numerals, a calm grotesque for reading, mono for prices. */
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --radius: 10px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Shared keyframes; components play them forwards to enter and reversed to leave. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

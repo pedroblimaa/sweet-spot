@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import type { StoreInfo, StoreKind } from '@contract';
 import type { RankingFilters } from '../core/ranking-filters';
+import { Tip } from '../shared/tip';
 
 const GROUPS: { kind: StoreKind; label: string }[] = [
   { kind: 'official', label: 'Lojas oficiais' },
@@ -9,6 +10,7 @@ const GROUPS: { kind: StoreKind; label: string }[] = [
 
 @Component({
   selector: 'app-filter-bar',
+  imports: [Tip],
   templateUrl: './filter-bar.html',
   styleUrl: './filter-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,16 +1,33 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { RankedDeal } from '@contract';
+import { Tip } from '../shared/tip';
+import type { ViewMode } from '../core/ranking-filters';
 import { approxBrl } from '../core/money';
 
 /** "143,6 mil": Angular's number pipe has no compact notation. */
 const compactCount = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
 
+const oneDecimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Steam's review summaries, as the Brazilian store writes them. */
+const STEAM_LABELS: Record<string, string> = {
+  'Overwhelmingly Positive': 'Extremamente positivas',
+  'Very Positive': 'Muito positivas',
+  Positive: 'Positivas',
+  'Mostly Positive': 'Ligeiramente positivas',
+  Mixed: 'Neutras',
+  'Mostly Negative': 'Ligeiramente negativas',
+  Negative: 'Negativas',
+  'Very Negative': 'Muito negativas',
+  'Overwhelmingly Negative': 'Extremamente negativas',
+};
+
 type CoverStep = 'cover' | 'fallback' | 'title';
 
 @Component({
   selector: 'app-deal-card',
-  imports: [CurrencyPipe, DecimalPipe],
+  imports: [CurrencyPipe, Tip],
   templateUrl: './deal-card.html',
   styleUrl: './deal-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +35,7 @@ type CoverStep = 'cover' | 'fallback' | 'title';
 export class DealCard {
   readonly deal = input.required<RankedDeal>();
   readonly position = input.required<number>();
+  readonly layout = input<ViewMode>('cards');
   readonly usdToBrl = input<number | null>(null);
   readonly hide = output<RankedDeal>();
 
@@ -27,13 +45,25 @@ export class DealCard {
     if (score === null) return null;
     return score >= 75 ? 'high' : score >= 50 ? 'mid' : 'low';
   });
-  protected readonly steamReviews = computed(() => compactCount.format(this.deal().quality.steamCount));
-  /** How many times the all-time low today's price is; the template shows it only when not at the low. */
-  protected readonly timesLow = computed(() => {
-    const ratio = this.deal().rank.historyRatio;
-    return ratio ? 1 / ratio : null;
+  /** "2020 · Ação, RPG" */
+  protected readonly metaLine = computed(() => {
+    const { releaseYear, genres } = this.deal();
+    return [releaseYear, genres.join(', ')].filter(Boolean).join(' · ');
   });
-
+  protected readonly rankTitle = computed(() => {
+    const { rank, quality } = this.deal();
+    const pct = (share: number): number => Math.round(share * 100);
+    return [
+      `Pontuação ${oneDecimal.format(rank.score)}`,
+      `Jogo ${pct(rank.quality)}% · Preço ${pct(rank.deal)}%`,
+      `Nota (Metacritic + Steam): ${oneDecimal.format(quality.score)}`,
+    ].join('\n');
+  });
+  protected readonly steamTitle = computed(() => {
+    const { steamPercent, steamCount, steamLabel } = this.deal().quality;
+    const label = steamLabel ? (STEAM_LABELS[steamLabel] ?? steamLabel) : 'Avaliações';
+    return `${label} na Steam\n${steamPercent}% positivas de ${compactCount.format(steamCount)} reviews`;
+  });
   /** Steam header first, then CheapShark's capsule, then the title as text. */
   protected readonly coverStep = signal<CoverStep>('cover');
   protected readonly coverSrc = computed(() =>

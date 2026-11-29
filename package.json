@@ -1,7 +1,7 @@
 {
   "name": "game-deals",
   "private": true,
-  "description": "Vale a Promo: ranking de promoções de jogos por nota e menor preço histórico.",
+  "description": "Sweet Spot: ranking de promoções de jogos por nota e menor preço histórico.",
   "scripts": {
     "setup": "npm install && npm --prefix api install && npm --prefix web install",
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm --prefix api run start:dev\" \"npm --prefix web start\"",

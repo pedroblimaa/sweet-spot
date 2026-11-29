@@ -25,7 +25,7 @@ export default function proxy(request: Request): Response {
 
   return new Response('Login necessário.', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Vale a Promo", charset="UTF-8"' },
+    headers: { 'WWW-Authenticate': 'Basic realm="Sweet Spot", charset="UTF-8"' },
   });
 }
 

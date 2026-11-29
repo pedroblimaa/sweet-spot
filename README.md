@@ -1,4 +1,4 @@
-# Vale a Promo
+# Sweet Spot
 
 Ranking de promoções de jogos de PC. Ordena pelo que importa: **jogo bom × preço bom de verdade**.
 Um jogo nota 95 com 5% de desconto fica lá embaixo; um jogo nota 85 no menor preço da história sobe.

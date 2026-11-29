@@ -14,6 +14,8 @@ import { SteamStoreClient } from '../sources/steam/steam-store.client.js';
 const LOWEST_SCORE_CUT = 60;
 /** Sources slower than this get a log line, so a stalled upstream is easy to spot. */
 const SLOW_SOURCE_MS = 3_000;
+/** How long the response waits on Steam genres; the rest fill in on the next request. */
+const GENRES_BUDGET_MS = 1_500;
 
 interface RatedGame {
   game: GameCandidate;
@@ -56,13 +58,22 @@ export class DealsService implements OnApplicationBootstrap {
       })
       .sort((a, b) => b.deal.rank.score - a.deal.rank.score);
 
+    const deals = await this.withGenres(onePerEdition(ranked, query.limit));
+
     return {
       generatedAt: new Date().toISOString(),
       usdToBrl: rate,
       sources,
       candidates: rated.length,
-      deals: onePerEdition(ranked, query.limit),
+      deals,
     };
+  }
+
+  /** Genres are only fetched for the games that made the list, one Steam call each. */
+  private async withGenres(deals: RankedDeal[]): Promise<RankedDeal[]> {
+    const appIds = deals.flatMap((deal) => (deal.steamAppId ? [deal.steamAppId] : []));
+    const genres = await this.steam.genres(appIds, GENRES_BUDGET_MS);
+    return deals.map((deal) => ({ ...deal, genres: genres.get(deal.steamAppId ?? '') ?? [] }));
   }
 
   private ratedGames(pool: CheapsharkDeal[]): RatedGame[] {

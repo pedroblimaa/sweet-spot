@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Vale a Promo: ranking de promoções de jogos de PC por **qualidade × quão perto o preço está do menor da história**.
+Sweet Spot: ranking de promoções de jogos de PC por **qualidade × quão perto o preço está do menor da história**.
 Monorepo com `api/` (NestJS 12) e `web/` (Angular 22), publicado na Vercel com senha.
 Regras do ranking e fontes de dados: [README.md](README.md).
 
@@ -38,6 +38,7 @@ Antes de dar uma tarefa por feita: `npm test`, `ng build` sem avisos e o site ab
 - **Ranking:** regra nova vira função pura em `ranking/` com teste ao lado (`*.spec.ts`).
 - **Termos das APIs:** links do CheapShark vão pelo redirect deles (`dealUrl`). Dados e links do ITAD não podem ser alterados, e o site não pode virar concorrente público do ITAD (por isso a senha).
 - **Angular:** componentes standalone, `OnPush`, signals, `httpResource`, locale pt-BR. Tudo que aparece ou some tem animação (`animate.enter` / `animate.leave`).
+- **UI/UX:** antes de mexer em tela, leia [docs/ux-guide.md](docs/ux-guide.md) (o mínimo de informação, um destaque por card, ícones convencionais com `aria-label`) e passe pelo checklist dele.
 - **API em CommonJS:** imports relativos terminam em `.js`, sem top-level `await`. Não volte para ESM (quebra na Vercel).
 - **Segredos:** só em `api/.env` (local) e nas variáveis do projeto na Vercel. Nunca no código nem em commit.
 - **Texto:** interface e docs em pt-BR; código e comentários em inglês.

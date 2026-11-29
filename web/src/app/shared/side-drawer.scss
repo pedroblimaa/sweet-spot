@@ -1,0 +1,72 @@
+@use 'mixins' as *;
+
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, 100vw);
+  padding: calc(1.25rem + env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px))
+    calc(1.25rem + env(safe-area-inset-bottom, 0px)) 1.25rem;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  box-shadow: -24px 0 48px rgb(0 0 0 / 40%);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(6 8 10 / 60%);
+  backdrop-filter: blur(2px);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.close {
+  @include button-ghost;
+  width: 2.25rem;
+  padding: 0;
+
+  svg {
+    width: 0.9rem;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.panel-in {
+  animation: slide-in 280ms var(--ease-out);
+}
+
+.panel-out {
+  @include leave(slide-in, 200ms);
+}
+
+.scrim-in {
+  animation: fade 240ms var(--ease-out);
+}
+
+.scrim-out {
+  @include leave(fade, 200ms);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}

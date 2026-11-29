@@ -5,6 +5,7 @@
         <span>Nota mínima</span>
         <output for="min-score">{{ minScoreDraft() }}</output>
       </span>
+      <span class="hint">Metacritic + reviews da Steam</span>
       <input
         #score
         id="min-score"
@@ -49,7 +50,7 @@
               [class.on]="chip.on"
               [disabled]="!chip.store.available"
               [attr.aria-pressed]="chip.on"
-              [title]="chip.store.available ? chip.store.name : chip.store.name + ' aparece quando a chave do IsThereAnyDeal estiver no api/.env'"
+              [appTip]="chip.store.available ? '' : chip.store.name + ' aparece quando a chave do IsThereAnyDeal estiver no api/.env'"
               (click)="toggle(chip.store)"
             >
               {{ chip.store.name }}
@@ -58,6 +59,7 @@
         </div>
       </fieldset>
     }
-    <button type="button" class="reset" (click)="reset.emit()">Restaurar padrão</button>
   </div>
+
+  <button type="button" class="reset" (click)="reset.emit()">Restaurar padrão</button>
 </div>

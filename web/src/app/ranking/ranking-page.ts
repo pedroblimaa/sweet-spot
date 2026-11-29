@@ -1,27 +1,40 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import type { DealsResponse, RankedDeal, StoreInfo } from '@contract';
 import { STORES_URL, dealsRequest } from '../core/deals-api';
 import { HiddenGamesStore, type HiddenGame } from '../core/hidden-games.store';
 import { RankingFiltersStore } from '../core/ranking-filters';
+import { SideDrawer } from '../shared/side-drawer';
 import { DealCard } from './deal-card';
 import { FilterBar } from './filter-bar';
 import { HiddenPanel } from './hidden-panel';
+import { SourceList } from './source-list';
+import { Tip } from '../shared/tip';
 
 const TOAST_MS = 6000;
-
+/** More genre chips than this crowd the bar; rarer genres get none. */
+const MAX_GENRE_CHIPS = 8;
 interface Toast {
   text: string;
   undo?: () => void;
 }
 
+/** Lowercase, no accents, so "acao" finds "Ação". */
+const fold = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+
 @Component({
   selector: 'app-ranking-page',
-  imports: [CurrencyPipe, DatePipe, DealCard, FilterBar, HiddenPanel],
+  imports: [DatePipe, DealCard, FilterBar, HiddenPanel, SideDrawer, SourceList, Tip],
   templateUrl: './ranking-page.html',
   styleUrl: './ranking-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'focusSearch($event)' },
 })
 export class RankingPage {
   protected readonly filters = inject(RankingFiltersStore);
@@ -41,10 +54,63 @@ export class RankingPage {
     const hiddenIds = this.hidden.ids();
     return (this.ranking()?.deals ?? []).filter((deal) => !hiddenIds.has(deal.id));
   });
+  /** Rank shown on each card: position among the games not hidden, before search and genre. */
+  protected readonly positions = computed(() => new Map(this.visibleDeals().map((deal, i) => [deal.id, i + 1])));
 
-  protected readonly panelOpen = signal(false);
+  protected readonly search = signal('');
+  private readonly pickedGenre = signal<string | null>(null);
+  /** The most common genres in the current list, most common first. */
+  protected readonly genres = computed(() => {
+    const counts = new Map<string, number>();
+    for (const deal of this.visibleDeals()) {
+      for (const genre of deal.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+    }
+    return [...counts]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+      .slice(0, MAX_GENRE_CHIPS)
+      .map(([genre]) => genre);
+  });
+  /** A picked genre that left the list (new filters) stops filtering. */
+  protected readonly genre = computed(() => {
+    const picked = this.pickedGenre();
+    return picked && this.genres().includes(picked) ? picked : null;
+  });
+  protected readonly shownDeals = computed(() => {
+    const query = fold(this.search());
+    const genre = this.genre();
+    return this.visibleDeals().filter(
+      (deal) => (!query || fold(deal.title).includes(query)) && (!genre || deal.genres.includes(genre)),
+    );
+  });
+
+  protected readonly updatedTip = computed(() => {
+    const data = this.ranking();
+    if (!data) return '';
+    const time = new Date(data.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return `Atualizado às ${time}\nRanking feito com ${data.candidates} jogos com nota suficiente`;
+  });
+
+  protected readonly filtersOpen = signal(false);
+  protected readonly hiddenOpen = signal(false);
   protected readonly toast = signal<Toast | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** "/" jumps to the search box, as on most stores, unless the user is already typing. */
+  protected focusSearch(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || target.closest('input, textarea, [contenteditable]')) return;
+    event.preventDefault();
+    document.getElementById('search')?.focus();
+  }
+
+  protected pickGenre(genre: string | null): void {
+    this.pickedGenre.set(genre);
+  }
+
+  protected clearSearch(): void {
+    this.search.set('');
+    this.pickedGenre.set(null);
+  }
 
   protected hide(deal: RankedDeal): void {
     this.hidden.hide(deal.id, deal.title);

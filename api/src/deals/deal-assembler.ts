@@ -55,6 +55,7 @@ export function assembleDeal(
     coverFallbackUrl: game.thumb && game.thumb !== coverUrl ? game.thumb : null,
     steamAppId: game.steamAppId,
     releaseYear: game.releaseYear,
+    genres: [],
     quality,
     best,
     otherOffers,

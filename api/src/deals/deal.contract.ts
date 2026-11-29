@@ -64,6 +64,8 @@ export interface RankedDeal {
   coverFallbackUrl: string | null;
   steamAppId: string | null;
   releaseYear: number | null;
+  /** Steam genres in Portuguese, up to three; empty while unknown. */
+  genres: string[];
   quality: Quality;
   best: Offer;
   otherOffers: Offer[];

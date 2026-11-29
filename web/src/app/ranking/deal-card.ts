@@ -58,7 +58,7 @@ export class DealCard {
       `Qualidade: ${pct(rank.quality)}/100`,
       `Popularidade: ${pct(rank.popularity)}/100`,
       `Desconto: ${pct(rank.deal)}%`,
-      rank.recency === null ? 'Atualidade: ano desconhecido (neutra)' : `Atualidade: ${pct(rank.recency)}/100`,
+      rank.recency === null ? 'Atualidade: 0/100 (ano desconhecido)' : `Atualidade: ${pct(rank.recency)}/100`,
       'Menor histórico desempata pontuações iguais',
     ].join('\n');
   });

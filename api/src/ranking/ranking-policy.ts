@@ -21,5 +21,5 @@ export const POPULARITY_SCALE = {
 /** Smooth decay: full recency at release, half after five years. */
 export const RECENCY_POLICY = {
   halfLifeYears: 5,
-  unknownYearScore: 50,
+  unknownYearScore: 0,
 } as const;

@@ -23,8 +23,11 @@ describe('rankScore', () => {
     expect(score(rating, 80, null, 2025).score).toBeGreaterThan(score(rating, 90, null, 2010).score);
   });
 
-  it('uses neutral recency for an unknown release year without inventing a date', () => {
-    expect(score(rating, 80, null, null)).toMatchObject({ score: 79, recency: null });
+  it('removes the entire recency bonus when the release year is unknown', () => {
+    const unknown = score(rating, 80, null, null);
+    expect(unknown).toMatchObject({ score: 74, recency: null });
+    expect(score(rating, 80, null, 2026).score - unknown.score).toBe(10);
+    expect(unknown.score).toBeLessThan(score(rating, 80, null, 2010).score);
   });
 
   it('keeps the ranking score in range at the maximum of all five factors', () => {

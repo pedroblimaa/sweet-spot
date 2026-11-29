@@ -25,10 +25,7 @@ export function wilsonLowerBound(percentPositive: number, reviewCount: number): 
 
 /** Null when the game has neither a Metacritic score nor enough Steam reviews. */
 export function rateQuality(input: QualityInput): Quality | null {
-  const steam =
-    input.steamPercent !== null && input.steamCount >= STEAM_REVIEW_POLICY.minimumCount
-      ? wilsonLowerBound(input.steamPercent, input.steamCount)
-      : null;
+  const steam = hasSteamRating(input) ? wilsonLowerBound(input.steamPercent, input.steamCount) : null;
 
   let score: number;
   if (input.metacritic !== null && steam !== null) {
@@ -49,6 +46,17 @@ export function rateQuality(input: QualityInput): Quality | null {
     steamCount: input.steamCount,
     steamLabel: input.steamLabel,
   };
+}
+
+/** Available ratings keep their own shares; missing ratings contribute zero to the ranking. */
+export function qualityCoverage(input: QualityInput): number {
+  const metacritic = input.metacritic === null ? 0 : RANKING_WEIGHTS.metacritic;
+  const steam = hasSteamRating(input) ? RANKING_WEIGHTS.steam : 0;
+  return (metacritic + steam) / (RANKING_WEIGHTS.metacritic + RANKING_WEIGHTS.steam);
+}
+
+function hasSteamRating(input: QualityInput): input is QualityInput & { steamPercent: number } {
+  return input.steamPercent !== null && input.steamCount >= STEAM_REVIEW_POLICY.minimumCount;
 }
 
 /** Keep binary floating-point noise from rounding a half-tenth down. */

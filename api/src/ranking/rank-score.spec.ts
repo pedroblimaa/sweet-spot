@@ -19,6 +19,12 @@ const score = (
 ) => rankScore({ rating, cutPercent, historyRatio, releaseYear, currentYear });
 
 describe('rankScore', () => {
+  it('gives no Metacritic points when its score is missing instead of transferring them to Steam', () => {
+    const missing = rateQuality({ ...rating, metacritic: null })!;
+    const zero = rateQuality({ ...rating, metacritic: 0 })!;
+    expect(score(missing, 80, null).score).toBe(score(zero, 80, null).score);
+  });
+
   it('lets a 2025 game at 80% off beat a comparable 2010 game at 90% off in 2026', () => {
     expect(score(rating, 80, null, 2025).score).toBeGreaterThan(score(rating, 90, null, 2010).score);
   });
@@ -46,29 +52,29 @@ describe('rankScore', () => {
     expect(score(high, 80, null).score - score(low, 80, null).score).toBeCloseTo(5);
   });
 
-  it('reassigns a missing Metacritic share to Steam without changing the other weights', () => {
+  it('keeps only the Steam share when Metacritic is missing', () => {
     const steamOnly = rateQuality({
       ...rating,
       metacritic: null,
       steamPercent: 86,
       steamCount: 50_000,
     })!;
-    expect(score(steamOnly, 80, null).score).toBe(83.9);
+    expect(score(steamOnly, 80, null).score).toBe(62.5);
   });
 
-  it('reassigns a missing Steam rating share to Metacritic and gives zero popularity without reviews', () => {
+  it('keeps only the Metacritic share when Steam is missing and gives zero popularity without reviews', () => {
     const metacriticOnly = rateQuality({
       ...rating,
       steamPercent: null,
       steamCount: 0,
     })!;
-    expect(score(metacriticOnly, 80, null).score).toBe(75);
+    expect(score(metacriticOnly, 80, null).score).toBe(52.5);
   });
 
   it('lets popularity lift equally rated games at the same discount', () => {
-    const niche = score({ ...rating, steamCount: 100 }, 80, 1);
+    const niche = score({ ...rating, steamCount: 1_000 }, 80, 1);
     const popular = score({ ...rating, steamCount: 100_000 }, 80, 1);
-    expect(popular.score - niche.score).toBe(9);
+    expect(popular.score - niche.score).toBe(6);
   });
 
   it('caps the popularity advantage so an excellent niche game can still win', () => {

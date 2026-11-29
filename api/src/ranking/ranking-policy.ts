@@ -1,4 +1,4 @@
-/** Each factor contributes this share of the final 0–100 score. */
+/** Shares of the final 0–100 score. Missing factors earn zero; their shares are not reassigned. */
 export const RANKING_WEIGHTS = {
   metacritic: 0.25,
   steam: 0.25,

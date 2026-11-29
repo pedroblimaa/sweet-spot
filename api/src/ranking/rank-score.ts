@@ -1,5 +1,5 @@
 import type { Quality, RankBreakdown, RankedDeal } from '../deals/deal.contract.js';
-import { round1 } from './quality.js';
+import { qualityCoverage, round1 } from './quality.js';
 import { popularityScore } from './popularity.js';
 import { RANKING_WEIGHTS, RECENCY_POLICY } from './ranking-policy.js';
 import { recencyScore } from './recency.js';
@@ -21,7 +21,7 @@ export interface RankInput {
  * own shares. Price history never changes the score, only the tie-break order.
  */
 export function rankScore({ rating, cutPercent, historyRatio, releaseYear, currentYear }: RankInput): RankBreakdown {
-  const quality = clamp01(rating.score / 100);
+  const quality = clamp01(rating.score / 100) * qualityCoverage(rating);
   const popularity = popularityScore(rating.steamCount) / 100;
   const cut = clamp01(cutPercent / 100);
   const ratio = historyRatio === null ? null : clamp01(historyRatio);

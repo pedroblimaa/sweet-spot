@@ -51,11 +51,12 @@ export class DealCard {
     return [releaseYear, genres.join(', ')].filter(Boolean).join(' · ');
   });
   protected readonly rankTitle = computed(() => {
-    const { rank } = this.deal();
+    const { rank, quality } = this.deal();
     const pct = (share: number): number => Math.round(share * 100);
     return [
       `Pontuação ${oneDecimal.format(rank.score)}`,
-      `Qualidade: ${pct(rank.quality)}/100`,
+      `Qualidade para o ranking: ${pct(rank.quality)}/100`,
+      ...(quality.metacritic === null ? ['Metacritic ausente: zero nesse critério'] : []),
       `Popularidade: ${pct(rank.popularity)}/100`,
       `Desconto: ${pct(rank.deal)}%`,
       rank.recency === null ? 'Atualidade: 0/100 (ano desconhecido)' : `Atualidade: ${pct(rank.recency)}/100`,

@@ -1,4 +1,4 @@
-import { rateQuality, wilsonLowerBound } from './quality.js';
+import { qualityCoverage, rateQuality, wilsonLowerBound } from './quality.js';
 import { editionKey, isExtraContent } from './titles.js';
 
 describe('wilsonLowerBound', () => {
@@ -52,6 +52,28 @@ describe('rateQuality', () => {
         steamCount: 199,
       })!.score,
     ).toBe(80);
+  });
+});
+
+describe('qualityCoverage', () => {
+  const both = { metacritic: 90, steamPercent: 95, steamCount: 200, steamLabel: null };
+
+  it('preserves the full quality share when both ratings are available', () => {
+    expect(qualityCoverage(both)).toBe(1);
+  });
+
+  it('removes a missing Metacritic share without changing the filter rating', () => {
+    const steamOnly = { ...both, metacritic: null };
+    expect(qualityCoverage(steamOnly)).toBe(0.5);
+    expect(rateQuality(steamOnly)!.score).toBeGreaterThan(80);
+  });
+
+  it('removes the Steam share below its review threshold', () => {
+    expect(qualityCoverage({ ...both, steamCount: 199 })).toBe(0.5);
+  });
+
+  it('gives no quality share when neither rating is usable', () => {
+    expect(qualityCoverage({ ...both, metacritic: null, steamCount: 199 })).toBe(0);
   });
 });
 

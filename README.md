@@ -17,7 +17,7 @@ A primeira busca leva de 10 a 40 s (puxa ~800 ofertas do CheapShark); depois fic
 | Etapa | Regra | Onde |
 |---|---|---|
 | Pesos | Mapa único: Metacritic 25%, Steam 25%, popularidade 15%, desconto 25%, recência 10% | `api/src/ranking/ranking-policy.ts` |
-| Qualidade | Média das duas notas; Steam ajustada pelo limite inferior de Wilson, com pelo menos 200 avaliações. Sem desconto fixo de pontos. Se faltar uma nota, a outra assume os 50% de qualidade | `api/src/ranking/quality.ts` |
+| Qualidade | Metacritic e Steam têm 25% cada; Steam usa Wilson e exige pelo menos 200 avaliações. Nota ausente rende zero no respectivo critério, sem transferir peso. O filtro de nota mínima usa a média das avaliações disponíveis, antes dessa penalização | `api/src/ranking/quality.ts` |
 | Popularidade | Escala logarítmica: 100 avaliações = 20; 1 mil = 40; 10 mil = 60; 100 mil = 80; 1 milhão ou mais = 100. Até 10 = 0 | `api/src/ranking/popularity.ts` |
 | Recência | `100 × 0,5^(idade/5)`, pelo ano atual em São Paulo. Lançamento = 100; 5 anos = 50; 10 anos = 25. Ano ausente ou inválido recebe 0 (perde todo o bônus de recência); ano futuro não ganha bônus extra | `api/src/ranking/recency.ts` |
 | Posição | Soma ponderada dos cinco fatores, de 0 a 100, arredondada a uma casa. O filtro de nota mínima considera só a qualidade | `api/src/ranking/rank-score.ts` |

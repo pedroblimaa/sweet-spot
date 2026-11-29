@@ -48,7 +48,7 @@ export interface Quality {
 export interface RankBreakdown {
   /** 0–100, what the list is sorted by. */
   score: number;
-  /** 0–1 quality rating before its weight; also used by the minimum-score filter. */
+  /** 0–1 quality before its weight, penalized for missing ratings. The filter uses Quality.score. */
   quality: number;
   /** 0–1 log-scaled Steam review count before its weight. */
   popularity: number;

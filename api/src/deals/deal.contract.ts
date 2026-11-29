@@ -54,6 +54,8 @@ export interface RankBreakdown {
   popularity: number;
   /** 0–1 discount before its weight; excludes price history. */
   deal: number;
+  /** 0–1 age-based recency before its weight; null uses the policy's neutral score. */
+  recency: number | null;
   /** 1 means the price is at its all-time low. Only breaks score ties. */
   historyRatio: number | null;
 }

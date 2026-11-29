@@ -1,30 +1,45 @@
 import type { Quality, RankBreakdown, RankedDeal } from '../deals/deal.contract.js';
 import { round1 } from './quality.js';
 import { popularityScore } from './popularity.js';
-import { RANKING_WEIGHTS } from './ranking-policy.js';
+import { RANKING_WEIGHTS, RECENCY_POLICY } from './ranking-policy.js';
+import { recencyScore } from './recency.js';
 
 /** Within 2% of the all-time low counts as being at it. */
 const AT_LOW_RATIO = 0.98;
 
+export interface RankInput {
+  rating: Quality;
+  cutPercent: number;
+  /** All-time low ÷ current price, in the same currency and market. */
+  historyRatio: number | null;
+  releaseYear: number | null;
+  currentYear: number;
+}
+
 /**
- * Quality holds the Metacritic/Steam blend; popularity and discount add their
+ * Quality holds the Metacritic/Steam blend; popularity, discount and recency add their
  * own shares. Price history never changes the score, only the tie-break order.
- *
- * @param historyRatio all-time low ÷ current price (1 = at the low), or null when unknown.
  */
-export function rankScore(rating: Quality, cutPercent: number, historyRatio: number | null): RankBreakdown {
+export function rankScore({ rating, cutPercent, historyRatio, releaseYear, currentYear }: RankInput): RankBreakdown {
   const quality = clamp01(rating.score / 100);
   const popularity = popularityScore(rating.steamCount) / 100;
   const cut = clamp01(cutPercent / 100);
   const ratio = historyRatio === null ? null : clamp01(historyRatio);
   const qualityWeight = RANKING_WEIGHTS.metacritic + RANKING_WEIGHTS.steam;
-  const score = qualityWeight * quality + RANKING_WEIGHTS.popularity * popularity + RANKING_WEIGHTS.discount * cut;
+  const recency = recencyScore(releaseYear, currentYear);
+  const recencyShare = (recency ?? RECENCY_POLICY.unknownYearScore) / 100;
+  const score =
+    qualityWeight * quality +
+    RANKING_WEIGHTS.popularity * popularity +
+    RANKING_WEIGHTS.discount * cut +
+    RANKING_WEIGHTS.recency * recencyShare;
 
   return {
     score: round1(100 * score),
     quality: round3(quality),
     popularity: round3(popularity),
     deal: round3(cut),
+    recency: recency === null ? null : round3(recencyShare),
     historyRatio: ratio === null ? null : round3(ratio),
   };
 }

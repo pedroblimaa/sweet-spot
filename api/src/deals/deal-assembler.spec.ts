@@ -19,7 +19,7 @@ const game: GameCandidate = {
   ],
 };
 
-const options: AssembleOptions = { minDiscount: 40, stores: new Set(['steam', 'gmg']), usdToBrl: 5 };
+const options: AssembleOptions = { minDiscount: 40, stores: new Set(['steam', 'gmg']), usdToBrl: 5, currentYear: 2026 };
 
 describe('assembleDeal', () => {
   it('picks the cheapest selected store and compares it with the USD low', () => {
@@ -27,7 +27,8 @@ describe('assembleDeal', () => {
     expect(deal.best.storeKey).toBe('gmg');
     expect(deal.atHistoricalLow).toBe(true);
     expect(deal.otherOffers.map((o) => o.storeKey)).toEqual(['steam']);
-    expect(deal.rank.score).toBe(83);
+    expect(deal.rank.score).toBe(78.4);
+    expect(deal.rank.recency).toBe(0.435);
     expect(deal.rank.popularity).toBe(0.6);
   });
 

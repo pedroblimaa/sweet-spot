@@ -51,4 +51,5 @@ export function rateQuality(input: QualityInput): Quality | null {
   };
 }
 
-export const round1 = (value: number): number => Math.round(value * 10) / 10;
+/** Keep binary floating-point noise from rounding a half-tenth down. */
+export const round1 = (value: number): number => Math.round((value + Math.abs(value) * Number.EPSILON) * 10) / 10;

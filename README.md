@@ -1,7 +1,7 @@
 # Sweet Spot
 
 Ranking de promoções de jogos de PC. Combina **qualidade, popularidade e desconto**.
-As notas do Metacritic e da Steam valem 30% cada, a popularidade vale 15% e o desconto, 25%.
+As notas do Metacritic e da Steam valem 25% cada, a popularidade vale 15%, o desconto 25% e a recência 10%.
 
 ## Rodar
 
@@ -16,10 +16,11 @@ A primeira busca leva de 10 a 40 s (puxa ~800 ofertas do CheapShark); depois fic
 
 | Etapa | Regra | Onde |
 |---|---|---|
-| Pesos | Mapa único: Metacritic 30%, Steam 30%, popularidade 15%, desconto 25% | `api/src/ranking/ranking-policy.ts` |
-| Qualidade | Média das duas notas; Steam ajustada pelo limite inferior de Wilson, com pelo menos 200 avaliações. Sem desconto fixo de pontos. Se faltar uma nota, a outra assume os 60% de qualidade | `api/src/ranking/quality.ts` |
+| Pesos | Mapa único: Metacritic 25%, Steam 25%, popularidade 15%, desconto 25%, recência 10% | `api/src/ranking/ranking-policy.ts` |
+| Qualidade | Média das duas notas; Steam ajustada pelo limite inferior de Wilson, com pelo menos 200 avaliações. Sem desconto fixo de pontos. Se faltar uma nota, a outra assume os 50% de qualidade | `api/src/ranking/quality.ts` |
 | Popularidade | Escala logarítmica: 100 avaliações = 20; 1 mil = 40; 10 mil = 60; 100 mil = 80; 1 milhão ou mais = 100. Até 10 = 0 | `api/src/ranking/popularity.ts` |
-| Posição | Soma ponderada dos quatro fatores, de 0 a 100, arredondada a uma casa. O filtro de nota mínima considera só a qualidade | `api/src/ranking/rank-score.ts` |
+| Recência | `100 × 0,5^(idade/5)`, pelo ano atual em São Paulo. Lançamento = 100; 5 anos = 50; 10 anos = 25. Ano desconhecido usa 50; ano futuro não ganha bônus extra | `api/src/ranking/recency.ts` |
+| Posição | Soma ponderada dos cinco fatores, de 0 a 100, arredondada a uma casa. O filtro de nota mínima considera só a qualidade | `api/src/ranking/rank-score.ts` |
 | Histórico | Mantém o selo; desempata pontuações iguais pela proximidade do menor preço. Histórico conhecido vem antes do desconhecido; id resolve os empates restantes | `api/src/ranking/rank-score.ts` |
 | Limpeza | Sem DLC/trilha sonora/expansão, uma entrada por jogo (edições GOTY/Deluxe juntas), "Não me interessa" some de vez (lista salva no navegador) | `titles.ts`, `game-candidates.ts`, `hidden-games.store.ts` |
 

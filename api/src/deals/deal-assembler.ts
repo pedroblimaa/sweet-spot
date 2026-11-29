@@ -16,6 +16,7 @@ export interface AssembleOptions {
   minDiscount: number;
   stores: ReadonlySet<string>;
   usdToBrl: number | null;
+  currentYear: number;
 }
 
 interface PricedOffers {
@@ -45,7 +46,13 @@ export function assembleDeal(
 
   const historyRatio =
     priced.historicalLow && priced.comparablePrice ? priced.historicalLow.amount / priced.comparablePrice : null;
-  const rank = rankScore(quality, best.cutPercent, historyRatio);
+  const rank = rankScore({
+    rating: quality,
+    cutPercent: best.cutPercent,
+    historyRatio,
+    releaseYear: game.releaseYear,
+    currentYear: options.currentYear,
+  });
   const coverUrl = game.steamAppId ? steamHeader(game.steamAppId) : game.thumb;
 
   return {

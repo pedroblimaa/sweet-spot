@@ -10,17 +10,37 @@ const rating: Quality = {
   steamLabel: null,
 };
 
+const score = (
+  rating: Quality,
+  cutPercent: number,
+  historyRatio: number | null,
+  releaseYear: number | null = 2026,
+  currentYear = 2026,
+) => rankScore({ rating, cutPercent, historyRatio, releaseYear, currentYear });
+
 describe('rankScore', () => {
-  it('combines 60% quality, 15% popularity and 25% discount', () => {
-    const rank = rankScore(rating, 80, 1);
-    expect(rank.score).toBe(83);
-    expect(rank).toMatchObject({ quality: 0.9, popularity: 0.6, deal: 0.8 });
+  it('lets a 2025 game at 80% off beat a comparable 2010 game at 90% off in 2026', () => {
+    expect(score(rating, 80, null, 2025).score).toBeGreaterThan(score(rating, 90, null, 2010).score);
   });
 
-  it('gives Metacritic and Steam 30% each when both are available', () => {
+  it('uses neutral recency for an unknown release year without inventing a date', () => {
+    expect(score(rating, 80, null, null)).toMatchObject({ score: 79, recency: null });
+  });
+
+  it('keeps the ranking score in range at the maximum of all five factors', () => {
+    expect(score({ ...rating, score: 100, steamCount: 1_000_000 }, 100, null).score).toBe(100);
+  });
+
+  it('combines 50% quality, 15% popularity, 25% discount and 10% recency', () => {
+    const rank = score(rating, 80, 1);
+    expect(rank.score).toBe(84);
+    expect(rank).toMatchObject({ quality: 0.9, popularity: 0.6, deal: 0.8, recency: 1 });
+  });
+
+  it('gives Metacritic and Steam 25% each when both are available', () => {
     const low = rateQuality({ ...rating, metacritic: 60 })!;
     const high = rateQuality({ ...rating, metacritic: 80 })!;
-    expect(rankScore(high, 80, null).score - rankScore(low, 80, null).score).toBeCloseTo(6);
+    expect(score(high, 80, null).score - score(low, 80, null).score).toBeCloseTo(5);
   });
 
   it('reassigns a missing Metacritic share to Steam without changing the other weights', () => {
@@ -30,7 +50,7 @@ describe('rankScore', () => {
       steamPercent: 86,
       steamCount: 50_000,
     })!;
-    expect(rankScore(steamOnly, 80, null).score).toBe(82.5);
+    expect(score(steamOnly, 80, null).score).toBe(83.9);
   });
 
   it('reassigns a missing Steam rating share to Metacritic and gives zero popularity without reviews', () => {
@@ -39,35 +59,35 @@ describe('rankScore', () => {
       steamPercent: null,
       steamCount: 0,
     })!;
-    expect(rankScore(metacriticOnly, 80, null).score).toBe(74);
+    expect(score(metacriticOnly, 80, null).score).toBe(75);
   });
 
   it('lets popularity lift equally rated games at the same discount', () => {
-    const niche = rankScore({ ...rating, steamCount: 100 }, 80, 1);
-    const popular = rankScore({ ...rating, steamCount: 100_000 }, 80, 1);
+    const niche = score({ ...rating, steamCount: 100 }, 80, 1);
+    const popular = score({ ...rating, steamCount: 100_000 }, 80, 1);
     expect(popular.score - niche.score).toBe(9);
   });
 
   it('caps the popularity advantage so an excellent niche game can still win', () => {
-    const niche = rankScore({ ...rating, score: 98, steamCount: 1_000 }, 90, null);
-    const popular = rankScore({ ...rating, score: 80, steamCount: 10_000_000 }, 40, null);
+    const niche = score({ ...rating, score: 98, steamCount: 1_000 }, 90, null);
+    const popular = score({ ...rating, score: 80, steamCount: 10_000_000 }, 40, null);
     expect(niche.score).toBeGreaterThan(popular.score);
   });
 
   it('increases the score by five points for twenty more discount points', () => {
-    expect(rankScore(rating, 80, null).score - rankScore(rating, 60, null).score).toBe(5);
+    expect(score(rating, 80, null).score - score(rating, 60, null).score).toBe(5);
   });
 
   it('keeps the score unchanged when price history changes or is missing', () => {
-    expect([null, 0.3, 1].map((history) => rankScore(rating, 80, history).score)).toEqual([83, 83, 83]);
+    expect([null, 0.3, 1].map((history) => score(rating, 80, history).score)).toEqual([84, 84, 84]);
   });
 
   it('bounds discounts and a stale history above the current price', () => {
-    expect(rankScore(rating, 120, 1.4)).toMatchObject({
+    expect(score(rating, 120, 1.4)).toMatchObject({
       deal: 1,
       historyRatio: 1,
     });
-    expect(rankScore(rating, -20, null).deal).toBe(0);
+    expect(score(rating, -20, null).deal).toBe(0);
     expect(isAtHistoricalLow(0.99)).toBe(true);
     expect(isAtHistoricalLow(0.9)).toBe(false);
   });
@@ -76,7 +96,7 @@ describe('rankScore', () => {
 describe('compareRankedDeals', () => {
   const deal = (id: string, history: number | null, discount = 80) => ({
     id,
-    rank: rankScore(rating, discount, history),
+    rank: score(rating, discount, history),
   });
 
   it('sorts by score before considering history', () => {

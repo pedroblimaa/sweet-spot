@@ -59,7 +59,12 @@ export class DealsService implements OnApplicationBootstrap {
 
     const rated = this.ratedGames(pool).filter(({ quality }) => quality.score >= query.minScore);
     const { enrichments, sources, complete: enriched } = await this.enrich(rated.map((entry) => entry.game));
-    const options = { minDiscount: query.minDiscount, stores: new Set(query.stores), usdToBrl: rate?.rate ?? null };
+    const options = {
+      minDiscount: query.minDiscount,
+      stores: new Set(query.stores),
+      usdToBrl: rate?.rate ?? null,
+      currentYear: Number(new Intl.DateTimeFormat('en', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format()),
+    };
     // undefined: the rate was still loading at the deadline; null: it failed.
 
     const ranked = rated

@@ -6,6 +6,8 @@ export function dealsRequest(filters: RankingFilters): HttpResourceRequest {
   return {
     url: '/api/deals',
     params: {
+      platform: filters.platform,
+      includePsPlus: String(filters.includePsPlus),
       minScore: filters.minScore,
       minDiscount: filters.minDiscount,
       ...(filters.stores ? { stores: filters.stores.join(',') } : {}),

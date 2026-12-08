@@ -1,4 +1,10 @@
-import type { KeyshopOffer, Money, Offer, Quality, RankedDeal } from './deal.contract.js';
+import type {
+  KeyshopOffer,
+  Money,
+  Offer,
+  Quality,
+  RankedDeal,
+} from './deal.contract.js';
 import type { GameCandidate } from './game-candidates.js';
 import type { ItadGamePrices } from '../sources/itad/itad.client.js';
 import type { SteamBrPrice } from '../sources/steam/steam-store.client.js';
@@ -45,7 +51,9 @@ export function assembleDeal(
   if (!best || best.cutPercent < options.minDiscount) return null;
 
   const historyRatio =
-    priced.historicalLow && priced.comparablePrice ? priced.historicalLow.amount / priced.comparablePrice : null;
+    priced.historicalLow && priced.comparablePrice
+      ? priced.historicalLow.amount / priced.comparablePrice
+      : null;
   const rank = rankScore({
     rating: quality,
     cutPercent: best.cutPercent,
@@ -56,6 +64,7 @@ export function assembleDeal(
   const coverUrl = game.steamAppId ? steamHeader(game.steamAppId) : game.thumb;
 
   return {
+    platform: 'pc',
     id: game.id,
     title: game.title,
     coverUrl,
@@ -74,7 +83,10 @@ export function assembleDeal(
 }
 
 /** IsThereAnyDeal: every price and the all-time low already in BRL, Nuuvem included. */
-function fromItad(itad: ItadGamePrices, stores: ReadonlySet<string>): PricedOffers {
+function fromItad(
+  itad: ItadGamePrices,
+  stores: ReadonlySet<string>,
+): PricedOffers {
   const offers = itad.offers.flatMap((deal): Offer[] => {
     const store = storeByItadId(deal.shopId);
     if (!store || !stores.has(store.key)) return [];
@@ -101,8 +113,14 @@ function fromItad(itad: ItadGamePrices, stores: ReadonlySet<string>): PricedOffe
  * real Brazilian Steam price when the store endpoint returned one; the history
  * ratio still compares USD with USD so the currencies never mix.
  */
-function fromCheapshark(game: GameCandidate, enrichment: Enrichment, stores: ReadonlySet<string>): PricedOffers {
-  const usdOffers = game.usdOffers.filter((offer) => stores.has(offer.storeKey));
+function fromCheapshark(
+  game: GameCandidate,
+  enrichment: Enrichment,
+  stores: ReadonlySet<string>,
+): PricedOffers {
+  const usdOffers = game.usdOffers.filter((offer) =>
+    stores.has(offer.storeKey),
+  );
   const steamBr = stores.has(STEAM.key) ? enrichment.steamBr : undefined;
 
   const offers = steamBr
@@ -121,7 +139,10 @@ function fromCheapshark(game: GameCandidate, enrichment: Enrichment, stores: Rea
 
   return {
     offers,
-    historicalLow: enrichment.cheapsharkLowUsd === undefined ? null : usd(enrichment.cheapsharkLowUsd),
+    historicalLow:
+      enrichment.cheapsharkLowUsd === undefined
+        ? null
+        : usd(enrichment.cheapsharkLowUsd),
     comparablePrice: minPrice(usdOffers),
   };
 }
@@ -130,15 +151,20 @@ function fromCheapshark(game: GameCandidate, enrichment: Enrichment, stores: Rea
 function compareCost(usdToBrl: number | null): (a: Offer, b: Offer) => number {
   const cost = (offer: Offer): number => {
     if (usdToBrl === null) return -offer.cutPercent;
-    return offer.price.currency === 'BRL' ? offer.price.amount : offer.price.amount * usdToBrl;
+    return offer.price.currency === 'BRL'
+      ? offer.price.amount
+      : offer.price.amount * usdToBrl;
   };
   return (a, b) => cost(a) - cost(b);
 }
 
 function minPrice(offers: readonly Offer[]): number | null {
-  return offers.length ? Math.min(...offers.map((offer) => offer.price.amount)) : null;
+  return offers.length
+    ? Math.min(...offers.map((offer) => offer.price.amount))
+    : null;
 }
 
 const brl = (amount: number): Money => ({ amount, currency: 'BRL' });
 const usd = (amount: number): Money => ({ amount, currency: 'USD' });
-const steamHeader = (appId: string): string => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
+const steamHeader = (appId: string): string =>
+  `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;

@@ -48,19 +48,27 @@ export class TtlCache<V> {
     loadBatch: (keys: string[]) => Promise<Map<string, V>>,
   ): Promise<Map<string, NonNullable<V>>> {
     const now = Date.now();
-    const missing = [...new Set(keys)].filter((key) => !((this.entries.get(key)?.expiresAt ?? 0) > now));
+    const missing = [...new Set(keys)].filter(
+      (key) => !((this.entries.get(key)?.expiresAt ?? 0) > now),
+    );
 
     for (const batchKeys of chunk(missing, batchSize)) {
       const batch = loadBatch(batchKeys);
       for (const key of batchKeys) {
-        this.store(key, batch.then((found) => found.get(key) ?? (null as V)));
+        void this.store(
+          key,
+          batch.then((found) => found.get(key) ?? (null as V)),
+        );
       }
     }
 
-    const values = await Promise.all(keys.map((key) => this.entries.get(key)!.value));
+    const values = await Promise.all(
+      keys.map((key) => this.entries.get(key)!.value),
+    );
     const result = new Map<string, NonNullable<V>>();
     keys.forEach((key, i) => {
-      if (values[i] !== null && values[i] !== undefined) result.set(key, values[i]);
+      if (values[i] !== null && values[i] !== undefined)
+        result.set(key, values[i]);
     });
     return result;
   }
@@ -78,7 +86,12 @@ export class TtlCache<V> {
     if (this.refreshing.has(key)) return;
     this.refreshing.add(key);
     load()
-      .then((value) => this.entries.set(key, { value: Promise.resolve(value), expiresAt: Date.now() + this.ttlMs }))
+      .then((value) =>
+        this.entries.set(key, {
+          value: Promise.resolve(value),
+          expiresAt: Date.now() + this.ttlMs,
+        }),
+      )
       .catch(() => undefined) // keep serving the stale value; the next call retries
       .finally(() => this.refreshing.delete(key));
   }

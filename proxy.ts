@@ -13,23 +13,46 @@ import { timingSafeEqual } from 'node:crypto';
  */
 /** Says only "the API booted"; no prices, no upstream calls. */
 const PUBLIC_PATHS = new Set(['/api/health']);
+/** Vercel cron calls them with "Bearer CRON_SECRET"; the API checks the token again. */
+const JOB_PATHS = new Set(['/api/jobs/ps5/prices', '/api/jobs/ps5/metadata']);
+/** Same minimum as the API: a short secret closes the job routes instead of guarding them weakly. */
+const MIN_CRON_SECRET_LENGTH = 32;
 
 export default function proxy(request: Request): Response {
-  if (PUBLIC_PATHS.has(new URL(request.url).pathname)) return next();
+  const path = new URL(request.url).pathname;
+  if (PUBLIC_PATHS.has(path)) return next();
+  if (JOB_PATHS.has(path)) {
+    const secret = process.env.CRON_SECRET ?? '';
+    if (
+      secret.length >= MIN_CRON_SECRET_LENGTH &&
+      sameText(request.headers.get('authorization') ?? '', `Bearer ${secret}`)
+    )
+      return next();
+    return new Response('Não autorizado.', { status: 401 });
+  }
 
   const logins = allowedLogins(process.env);
   if (logins.length === 0) {
-    return new Response('Defina SITE_USER e SITE_PASSWORD nas variáveis de ambiente da Vercel.', { status: 503 });
+    return new Response(
+      'Defina SITE_USER e SITE_PASSWORD nas variáveis de ambiente da Vercel.',
+      { status: 503 },
+    );
   }
 
   const sent = request.headers.get('authorization') ?? '';
   // Check every login, without stopping early, so timing says nothing about which one matched.
-  const allowed = logins.reduce((found, { user, password }) => sameText(sent, basicHeader(user, password)) || found, false);
+  const allowed = logins.reduce(
+    (found, { user, password }) =>
+      sameText(sent, basicHeader(user, password)) || found,
+    false,
+  );
   if (allowed) return next();
 
   return new Response('Login necessário.', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Sweet Spot", charset="UTF-8"' },
+    headers: {
+      'WWW-Authenticate': 'Basic realm="Sweet Spot", charset="UTF-8"',
+    },
   });
 }
 
@@ -40,7 +63,8 @@ interface Login {
 
 function allowedLogins(env: Record<string, string | undefined>): Login[] {
   const logins: Login[] = [];
-  if (env.SITE_USER && env.SITE_PASSWORD) logins.push({ user: env.SITE_USER, password: env.SITE_PASSWORD });
+  if (env.SITE_USER && env.SITE_PASSWORD)
+    logins.push({ user: env.SITE_USER, password: env.SITE_PASSWORD });
 
   for (const entry of (env.SITE_USERS ?? '').split(',')) {
     const colon = entry.indexOf(':');

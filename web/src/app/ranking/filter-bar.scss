@@ -79,3 +79,11 @@ legend {
   @include button-ghost;
   justify-self: start;
 }
+
+.plus-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+}

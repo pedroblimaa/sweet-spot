@@ -1,14 +1,15 @@
-import type { Quality } from '../deals/deal.contract.js';
+import type { PlayerRating, Quality } from '../deals/deal.contract.js';
 import { rateQuality } from './quality.js';
 import { compareRankedDeals, isAtHistoricalLow, rankScore } from './rank-score.js';
 
-const rating: Quality = {
-  score: 90,
-  metacritic: 90,
-  steamPercent: 95,
-  steamCount: 10_000,
-  steamLabel: null,
-};
+const steam = (percentPositive: number, count: number): PlayerRating => ({
+  source: 'steam',
+  percentPositive,
+  count,
+  label: null,
+});
+
+const rating: Quality = { score: 90, metacritic: 90, players: steam(95, 10_000) };
 
 const score = (
   rating: Quality,
@@ -37,7 +38,7 @@ describe('rankScore', () => {
   });
 
   it('keeps the ranking score in range at the maximum of all five factors', () => {
-    expect(score({ ...rating, score: 100, steamCount: 1_000_000 }, 100, null).score).toBe(100);
+    expect(score({ ...rating, score: 100, players: steam(95, 1_000_000) }, 100, null).score).toBe(100);
   });
 
   it('combines 50% quality, 15% popularity, 25% discount and 10% recency', () => {
@@ -56,8 +57,7 @@ describe('rankScore', () => {
     const steamOnly = rateQuality({
       ...rating,
       metacritic: null,
-      steamPercent: 86,
-      steamCount: 50_000,
+      players: steam(86, 50_000),
     })!;
     expect(score(steamOnly, 80, null).score).toBe(62.5);
   });
@@ -65,21 +65,20 @@ describe('rankScore', () => {
   it('keeps only the Metacritic share when Steam is missing and gives zero popularity without reviews', () => {
     const metacriticOnly = rateQuality({
       ...rating,
-      steamPercent: null,
-      steamCount: 0,
+      players: null,
     })!;
     expect(score(metacriticOnly, 80, null).score).toBe(52.5);
   });
 
   it('lets popularity lift equally rated games at the same discount', () => {
-    const niche = score({ ...rating, steamCount: 1_000 }, 80, 1);
-    const popular = score({ ...rating, steamCount: 100_000 }, 80, 1);
+    const niche = score({ ...rating, players: steam(95, 1_000) }, 80, 1);
+    const popular = score({ ...rating, players: steam(95, 100_000) }, 80, 1);
     expect(popular.score - niche.score).toBe(6);
   });
 
   it('caps the popularity advantage so an excellent niche game can still win', () => {
-    const niche = score({ ...rating, score: 98, steamCount: 1_000 }, 90, null);
-    const popular = score({ ...rating, score: 80, steamCount: 10_000_000 }, 40, null);
+    const niche = score({ ...rating, score: 98, players: steam(95, 1_000) }, 90, null);
+    const popular = score({ ...rating, score: 80, players: steam(95, 10_000_000) }, 40, null);
     expect(niche.score).toBeGreaterThan(popular.score);
   });
 

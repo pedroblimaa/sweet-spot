@@ -55,7 +55,7 @@ export function groupCandidates(deals: readonly CheapsharkDeal[], dealUrl: (deal
  * subtitle plus both gaps is a reliable sign, and real games rarely hit all three.
  */
 function looksLikeExpansion(game: GameCandidate): boolean {
-  return game.steamAppId === null && game.qualityInput.steamPercent === null && /:\s/.test(game.title);
+  return game.steamAppId === null && game.qualityInput.players === null && /:\s/.test(game.title);
 }
 
 function newCandidate(id: string, deal: CheapsharkDeal): GameCandidate {
@@ -71,9 +71,15 @@ function newCandidate(id: string, deal: CheapsharkDeal): GameCandidate {
     thumb: deal.thumb,
     qualityInput: {
       metacritic: metacritic > 0 ? metacritic : null,
-      steamPercent: steamPercent > 0 ? steamPercent : null,
-      steamCount: Number(deal.steamRatingCount) || 0,
-      steamLabel: deal.steamRatingText,
+      players:
+        steamPercent > 0
+          ? {
+              source: 'steam',
+              percentPositive: steamPercent,
+              count: Number(deal.steamRatingCount) || 0,
+              label: deal.steamRatingText,
+            }
+          : null,
     },
     usdOffers: [],
   };

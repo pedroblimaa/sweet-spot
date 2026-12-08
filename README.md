@@ -1,6 +1,7 @@
 # Sweet Spot
 
-Ranking de promoções de jogos de PC. Combina **qualidade, popularidade e desconto**.
+Ranking de promoções de jogos de PC e PS5. Combina **qualidade, popularidade e desconto**.
+Configuração da coleta de PS5, Turso e testes: [docs/ps5.md](docs/ps5.md).
 As notas do Metacritic e da Steam valem 25% cada, a popularidade vale 15%, o desconto 25% e a recência 10%.
 
 ## Rodar

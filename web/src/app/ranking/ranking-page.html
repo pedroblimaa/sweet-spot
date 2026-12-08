@@ -2,7 +2,14 @@
 <header class="topbar">
   <div class="wrap topbar-inner">
     <div class="brand">
-      <img class="logo" src="sweet-spot-logo.png" width="72" height="48" alt="" aria-hidden="true">
+      <img
+        class="logo"
+        src="sweet-spot-logo.png"
+        width="72"
+        height="48"
+        alt=""
+        aria-hidden="true"
+      />
       <div class="brand-text">
         <h1>Sweet Spot</h1>
         <p>Qualidade, popularidade e desconto</p>
@@ -10,7 +17,10 @@
     </div>
 
     <label class="search" for="search">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 3.8 3.8" /></svg>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.5" />
+        <path d="m13.2 13.2 3.8 3.8" />
+      </svg>
       <input
         #searchBox
         id="search"
@@ -28,17 +38,39 @@
     </label>
 
     <div class="tools">
-      <button type="button" class="tool" (click)="filtersOpen.set(true)" aria-label="Filtros e lojas" [appTip]="filters.changed() ? 'Filtros fora do padrão' : 'Nota, desconto, lojas e fontes'">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9m4 0h1M3 14h3m4 0h7" /><circle cx="14" cy="6" r="2" /><circle cx="8" cy="14" r="2" /></svg>
+      <button
+        type="button"
+        class="tool"
+        (click)="filtersOpen.set(true)"
+        aria-label="Filtros e lojas"
+        [appTip]="filters.changed() ? 'Filtros fora do padrão' : 'Nota, desconto, lojas e fontes'"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 6h9m4 0h1M3 14h3m4 0h7" />
+          <circle cx="14" cy="6" r="2" />
+          <circle cx="8" cy="14" r="2" />
+        </svg>
         <span class="tool-label">Filtros</span>
         @if (filters.changed()) {
           <span class="changed" animate.enter="pop-in" animate.leave="pop-out"></span>
         }
       </button>
-      <button type="button" class="tool icon-only" (click)="hiddenOpen.set(true)" [attr.aria-label]="'Ocultos (' + hidden.games().length + ')'" appTip="Jogos ocultos">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M8.2 5.2A8.6 8.6 0 0 1 10 5c4.2 0 7 5 7 5a13 13 0 0 1-2.1 2.7M12 14.6A6.4 6.4 0 0 1 10 15c-4.2 0-7-5-7-5a13 13 0 0 1 3.1-3.4M8.6 8.6a2 2 0 0 0 2.8 2.8" /></svg>
-        @if (hidden.games().length) {
-          <span class="count" animate.enter="pop-in" animate.leave="pop-out">{{ hidden.games().length }}</span>
+      <button
+        type="button"
+        class="tool icon-only"
+        (click)="hiddenOpen.set(true)"
+        [attr.aria-label]="'Ocultos (' + hiddenGames().length + ')'"
+        appTip="Jogos ocultos"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M3 3l14 14M8.2 5.2A8.6 8.6 0 0 1 10 5c4.2 0 7 5 7 5a13 13 0 0 1-2.1 2.7M12 14.6A6.4 6.4 0 0 1 10 15c-4.2 0-7-5-7-5a13 13 0 0 1 3.1-3.4M8.6 8.6a2 2 0 0 0 2.8 2.8"
+          />
+        </svg>
+        @if (hiddenGames().length) {
+          <span class="count" animate.enter="pop-in" animate.leave="pop-out">{{
+            hiddenGames().length
+          }}</span>
         }
       </button>
     </div>
@@ -47,34 +79,102 @@
 </header>
 
 <main class="wrap content">
+  <div class="view-toggle platform-toggle" role="group" aria-label="Plataforma">
+    <button
+      type="button"
+      [class.on]="filters.filters().platform === 'pc'"
+      [attr.aria-pressed]="filters.filters().platform === 'pc'"
+      (click)="filters.update({ platform: 'pc' })"
+    >
+      PC
+    </button>
+    <button
+      type="button"
+      [class.on]="filters.filters().platform === 'ps5'"
+      [attr.aria-pressed]="filters.filters().platform === 'ps5'"
+      (click)="filters.update({ platform: 'ps5' })"
+    >
+      PS5
+    </button>
+  </div>
   @if (data) {
     <div class="controls">
       <div class="genres" role="group" aria-label="Gênero">
-        <button type="button" class="genre" [class.on]="!genre()" [attr.aria-pressed]="!genre()" (click)="pickGenre(null)">Todos</button>
+        <button
+          type="button"
+          class="genre"
+          [class.on]="!genre()"
+          [attr.aria-pressed]="!genre()"
+          (click)="pickGenre(null)"
+        >
+          Todos
+        </button>
         @for (g of genres(); track g) {
-          <button type="button" class="genre" [class.on]="genre() === g" [attr.aria-pressed]="genre() === g" (click)="pickGenre(g)">{{ g }}</button>
+          <button
+            type="button"
+            class="genre"
+            [class.on]="genre() === g"
+            [attr.aria-pressed]="genre() === g"
+            (click)="pickGenre(g)"
+          >
+            {{ g }}
+          </button>
         }
       </div>
 
       <div class="view-meta">
         <p class="summary">
-          <span><strong>{{ shownDeals().length }}</strong> {{ shownDeals().length === 1 ? 'jogo' : 'jogos' }}</span>
+          <span
+            ><strong>{{ shownDeals().length }}</strong>
+            {{ shownDeals().length === 1 ? 'jogo' : 'jogos' }}</span
+          >
           <span class="updated" tabindex="0" [appTip]="updatedTip()">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.2 1.4" /></svg>
-            {{ data.generatedAt | date: 'HH:mm' }}
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" />
+              <path d="M8 4.5V8l2.2 1.4" />
+            </svg>
+            {{ data.checkedAt ?? data.generatedAt | date: 'HH:mm' }}
           </span>
         </p>
         <div class="view-toggle" role="group" aria-label="Modo de exibição">
-          <button type="button" [class.on]="filters.view() === 'cards'" [attr.aria-pressed]="filters.view() === 'cards'" (click)="filters.view.set('cards')" aria-label="Cards" appTip="Cards">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></svg>
+          <button
+            type="button"
+            [class.on]="filters.view() === 'cards'"
+            [attr.aria-pressed]="filters.view() === 'cards'"
+            (click)="filters.view.set('cards')"
+            aria-label="Cards"
+            appTip="Cards"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1" />
+              <rect x="9" y="2" width="5" height="5" rx="1" />
+              <rect x="2" y="9" width="5" height="5" rx="1" />
+              <rect x="9" y="9" width="5" height="5" rx="1" />
+            </svg>
           </button>
-          <button type="button" [class.on]="filters.view() === 'list'" [attr.aria-pressed]="filters.view() === 'list'" (click)="filters.view.set('list')" aria-label="Lista" appTip="Lista">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2.5" rx="1" /><rect x="2" y="7" width="12" height="2.5" rx="1" /><rect x="2" y="11" width="12" height="2.5" rx="1" /></svg>
+          <button
+            type="button"
+            [class.on]="filters.view() === 'list'"
+            [attr.aria-pressed]="filters.view() === 'list'"
+            (click)="filters.view.set('list')"
+            aria-label="Lista"
+            appTip="Lista"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="3" width="12" height="2.5" rx="1" />
+              <rect x="2" y="7" width="12" height="2.5" rx="1" />
+              <rect x="2" y="11" width="12" height="2.5" rx="1" />
+            </svg>
           </button>
         </div>
       </div>
     </div>
 
+    @if (data.availability === 'stale') {
+      <p class="stale-note" animate.enter="fade-in">
+        A coleta de PS5 está pendente; os dados disponíveis podem estar desatualizados.
+      </p>
+    }
     @if (deals.error()) {
       <p class="stale-note" animate.enter="fade-in">
         Não consegui atualizar; esta é a última lista.
@@ -82,8 +182,22 @@
       </p>
     }
 
-    @if (shownDeals().length) {
-      <ol class="grid" [class.as-list]="filters.view() === 'list'" [class.stale]="deals.isLoading() && !refreshing()">
+    @if (data.availability === 'not-configured') {
+      <div class="state" animate.enter="fade-in">
+        <h2>PS5 ainda não configurado</h2>
+        <p>As promoções aparecerão quando a coleta estiver disponível.</p>
+      </div>
+    } @else if (data.availability === 'collecting') {
+      <div class="state" animate.enter="fade-in">
+        <h2>Coletando promoções de PS5</h2>
+        <p>A primeira lista ainda está sendo preparada.</p>
+      </div>
+    } @else if (shownDeals().length) {
+      <ol
+        class="grid"
+        [class.as-list]="filters.view() === 'list'"
+        [class.stale]="deals.isLoading() && !refreshing()"
+      >
         @for (deal of shownDeals(); track deal.id; let i = $index) {
           <li [style.--i]="i" animate.enter="card-in" animate.leave="card-out">
             <app-deal-card
@@ -112,7 +226,10 @@
   } @else if (deals.error()) {
     <div class="state" animate.enter="fade-in">
       <h2>A API não respondeu</h2>
-      <p>Confira se ela está rodando com <code>npm run dev</code> na pasta do projeto e tente de novo.</p>
+      <p>
+        Confira se ela está rodando com <code>npm run dev</code> na pasta do projeto e tente de
+        novo.
+      </p>
       <button type="button" (click)="deals.reload()">Tentar de novo</button>
     </div>
   } @else {
@@ -129,15 +246,27 @@
 
 <footer class="wrap credits">
   Dados:
-  <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a>
-  · Steam
-  @if (data?.sources?.itad) {
-    · <a href="https://isthereanydeal.com" target="_blank" rel="noopener">IsThereAnyDeal</a>
+  @if (filters.filters().platform === 'ps5') {
+    <a href="https://store.playstation.com/pt-br" target="_blank" rel="noopener"
+      >PlayStation Store</a
+    >
+    · Metacritic
+    @if (data?.sources?.history) {
+      ·
+      <a href="https://psprices.com/region-br" target="_blank" rel="noopener"
+        >PSPrices / coletas próprias</a
+      >
+    }
+  } @else {
+    <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a> · Steam
+    @if (data?.sources?.itad) {
+      · <a href="https://isthereanydeal.com" target="_blank" rel="noopener">IsThereAnyDeal</a>
+    }
+    @if (data?.sources?.ggdeals) {
+      · <a href="https://gg.deals" target="_blank" rel="noopener">GG.deals</a>
+    }
+    · Frankfurter
   }
-  @if (data?.sources?.ggdeals) {
-    · <a href="https://gg.deals" target="_blank" rel="noopener">GG.deals</a>
-  }
-  · Frankfurter
 </footer>
 
 @if (filtersOpen()) {
@@ -150,13 +279,21 @@
     />
 
     @if (data) {
-      <app-source-list [status]="data.sources" [rate]="data.usdToBrl" />
+      <app-source-list
+        [status]="data.sources"
+        [rate]="data.usdToBrl"
+        [platform]="filters.filters().platform"
+      />
     }
   </app-side-drawer>
 }
 
 @if (hiddenOpen()) {
-  <app-hidden-panel [games]="hidden.games()" (restore)="restore($event)" (close)="hiddenOpen.set(false)" />
+  <app-hidden-panel
+    [games]="hiddenGames()"
+    (restore)="restore($event)"
+    (close)="hiddenOpen.set(false)"
+  />
 }
 
 @if (toast(); as t) {

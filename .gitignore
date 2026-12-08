@@ -14,3 +14,8 @@ api/data/
 .env*
 api/vercel/
 api/.vercel-build/
+test/__pycache__/
+
+# Local artifacts: screenshots, scraped samples, browser-tool logs
+output/
+.playwright-mcp/

@@ -8,9 +8,16 @@ import { ExchangeRateClient } from './sources/exchange/exchange-rate.client.js';
 import { GgDealsClient } from './sources/ggdeals/ggdeals.client.js';
 import { ItadClient } from './sources/itad/itad.client.js';
 import { SteamStoreClient } from './sources/steam/steam-store.client.js';
+import { Ps5Module } from './ps5/ps5.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate: (raw) => envSchema.parse(raw) })],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: (raw) => envSchema.parse(raw),
+    }),
+    Ps5Module,
+  ],
   controllers: [DealsController],
   providers: [
     DealsService,

@@ -1,4 +1,8 @@
-import type { Quality, RankBreakdown, RankedDeal } from '../deals/deal.contract.js';
+import type {
+  Quality,
+  RankBreakdown,
+  RankedDeal,
+} from '../deals/deal.contract.js';
 import { qualityCoverage, round1 } from './quality.js';
 import { popularityScore } from './popularity.js';
 import { RANKING_WEIGHTS, RECENCY_POLICY } from './ranking-policy.js';
@@ -20,9 +24,15 @@ export interface RankInput {
  * Quality holds the Metacritic/Steam blend; popularity, discount and recency add their
  * own shares. Price history never changes the score, only the tie-break order.
  */
-export function rankScore({ rating, cutPercent, historyRatio, releaseYear, currentYear }: RankInput): RankBreakdown {
+export function rankScore({
+  rating,
+  cutPercent,
+  historyRatio,
+  releaseYear,
+  currentYear,
+}: RankInput): RankBreakdown {
   const quality = clamp01(rating.score / 100) * qualityCoverage(rating);
-  const popularity = popularityScore(rating.steamCount) / 100;
+  const popularity = popularityScore(rating.players?.count ?? 0) / 100;
   const cut = clamp01(cutPercent / 100);
   const ratio = historyRatio === null ? null : clamp01(historyRatio);
   const qualityWeight = RANKING_WEIGHTS.metacritic + RANKING_WEIGHTS.steam;
@@ -49,7 +59,9 @@ type RankableDeal = Pick<RankedDeal, 'id' | 'rank'>;
 /** A known, closer historical low wins ties; the id keeps remaining ties stable. */
 export function compareRankedDeals(a: RankableDeal, b: RankableDeal): number {
   return (
-    b.rank.score - a.rank.score || (b.rank.historyRatio ?? -1) - (a.rank.historyRatio ?? -1) || a.id.localeCompare(b.id)
+    b.rank.score - a.rank.score ||
+    (b.rank.historyRatio ?? -1) - (a.rank.historyRatio ?? -1) ||
+    a.id.localeCompare(b.id)
   );
 }
 

@@ -11,6 +11,10 @@
     }
   },
   "proxy": { "entrypoint": "proxy.ts" },
+  "crons": [
+    { "path": "/api/jobs/ps5/prices", "schedule": "0 9 * * *" },
+    { "path": "/api/jobs/ps5/metadata", "schedule": "0 10 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }

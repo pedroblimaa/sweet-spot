@@ -1,12 +1,52 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { DealsResponse, SourceStatus } from '@contract';
+import type { DealsResponse, Platform, SourceStatus } from '@contract';
 
 const SOURCES: { key: keyof SourceStatus; name: string; role: string; whenOff: string }[] = [
-  { key: 'cheapshark', name: 'CheapShark', role: 'Preços, Metacritic e menor preço', whenOff: 'Fora do ar agora' },
-  { key: 'steamBr', name: 'Steam BR', role: 'Preço em reais e gêneros', whenOff: 'Fora do ar agora' },
-  { key: 'itad', name: 'IsThereAnyDeal', role: 'Preços em reais em todas as lojas', whenOff: 'Coloque ITAD_API_KEY no api/.env' },
-  { key: 'ggdeals', name: 'GG.deals', role: 'Preço em key shops', whenOff: 'Coloque GGDEALS_API_KEY no api/.env' },
+  {
+    key: 'cheapshark',
+    name: 'CheapShark',
+    role: 'Preços, Metacritic e menor preço',
+    whenOff: 'Fora do ar agora',
+  },
+  {
+    key: 'steamBr',
+    name: 'Steam BR',
+    role: 'Preço em reais e gêneros',
+    whenOff: 'Fora do ar agora',
+  },
+  {
+    key: 'itad',
+    name: 'IsThereAnyDeal',
+    role: 'Preços em reais em todas as lojas',
+    whenOff: 'Coloque ITAD_API_KEY no api/.env',
+  },
+  {
+    key: 'ggdeals',
+    name: 'GG.deals',
+    role: 'Preço em key shops',
+    whenOff: 'Coloque GGDEALS_API_KEY no api/.env',
+  },
+];
+const PS_SOURCES: typeof SOURCES = [
+  {
+    key: 'playstation',
+    name: 'PS Store BR',
+    role: 'Preços e avaliações',
+    whenOff: 'Aguardando coleta',
+  },
+  {
+    key: 'metacritic',
+    name: 'Metacritic',
+    role: 'Nota da versão PS5',
+    whenOff: 'Sem notas coletadas',
+  },
+  {
+    key: 'history',
+    name: 'Histórico',
+    role: 'Mínimos importados e coletas próprias',
+    whenOff: 'Histórico ainda não disponível',
+  },
 ];
 
 /** Which price sources answered this ranking, and the dollar rate used to convert. */
@@ -38,6 +78,12 @@ const SOURCES: { key: keyof SourceStatus; name: string; role: string; whenOff: s
 export class SourceList {
   readonly status = input.required<SourceStatus>();
   readonly rate = input<DealsResponse['usdToBrl']>(null);
+  readonly platform = input<Platform>('pc');
 
-  protected readonly sources = computed(() => SOURCES.map((source) => ({ ...source, on: this.status()[source.key] })));
+  protected readonly sources = computed(() =>
+    (this.platform() === 'ps5' ? PS_SOURCES : SOURCES).map((source) => ({
+      ...source,
+      on: this.status()[source.key],
+    })),
+  );
 }

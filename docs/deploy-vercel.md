@@ -22,6 +22,11 @@ A única rota liberada é `/api/health`, que só diz que a API subiu.
 | `SITE_USERS` | não | Mais logins, no formato `usuario:senha,usuario2:senha2`. Para tirar o acesso de alguém, apague o par e faça um deploy novo |
 | `ITAD_API_KEY` | não | Preços em reais, Nuuvem e Humble |
 | `GGDEALS_API_KEY` | não | Preço em key shop |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | para PS5 | Banco libSQL remoto de catálogo, preços e histórico |
+| `CRON_SECRET` | para coleta PS5 | Token das rotinas agendadas, validado no proxy e na API. Mínimo de 32 caracteres; mais curto, as rotinas respondem 401 |
+| `PS_STORE_QUERY_HASH` | não | Substitui a identificação da consulta pública da Sony se ela mudar |
+
+PS5 usa duas rotinas diárias em `vercel.json`. Antes de ativá-las, configure o banco e a API com **Fluid Compute e duração de 300 segundos** no serviço. A execução para em 240 segundos e salva o progresso. As rotas de coleta aceitam apenas o token; as outras rotas continuam exigindo HTTP Basic. Detalhes: [ps5.md](ps5.md).
 
 ```bash
 npx vercel@latest env add NOME --environment production --sensitive

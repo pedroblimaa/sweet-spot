@@ -5,7 +5,10 @@
         <span>Nota mínima</span>
         <output for="min-score">{{ minScoreDraft() }}</output>
       </span>
-      <span class="hint">Metacritic + reviews da Steam</span>
+      <span class="hint"
+        >Metacritic + avaliações
+        {{ filters().platform === 'ps5' ? 'da PS Store' : 'da Steam' }}</span
+      >
       <input
         #score
         id="min-score"
@@ -50,7 +53,14 @@
               [class.on]="chip.on"
               [disabled]="!chip.store.available"
               [attr.aria-pressed]="chip.on"
-              [appTip]="chip.store.available ? '' : chip.store.name + ' aparece quando a chave do IsThereAnyDeal estiver no api/.env'"
+              [appTip]="
+                chip.store.available
+                  ? ''
+                  : filters().platform === 'ps5'
+                    ? 'Coleta de PS5 ainda não configurada'
+                    : chip.store.name +
+                      ' aparece quando a chave do IsThereAnyDeal estiver no api/.env'
+              "
               (click)="toggle(chip.store)"
             >
               {{ chip.store.name }}
@@ -62,4 +72,14 @@
   </div>
 
   <button type="button" class="reset" (click)="reset.emit()">Restaurar padrão</button>
+  @if (filters().platform === 'ps5') {
+    <label class="plus-filter" animate.enter="fade-in" animate.leave="fade-out">
+      <input
+        type="checkbox"
+        [checked]="filters().includePsPlus"
+        (change)="changed.emit({ includePsPlus: !filters().includePsPlus })"
+      />
+      Incluir descontos do PS Plus
+    </label>
+  }
 </div>

@@ -6,9 +6,15 @@ import type { ViewMode } from '../core/ranking-filters';
 import { approxBrl } from '../core/money';
 
 /** "143,6 mil": Angular's number pipe has no compact notation. */
-const compactCount = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const compactCount = new Intl.NumberFormat('pt-BR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
-const oneDecimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const oneDecimal = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 
 /** Steam's review summaries, as the Brazilian store writes them. */
 const STEAM_LABELS: Record<string, string> = {
@@ -59,14 +65,34 @@ export class DealCard {
       ...(quality.metacritic === null ? ['Metacritic ausente: zero nesse critério'] : []),
       `Popularidade: ${pct(rank.popularity)}/100`,
       `Desconto: ${pct(rank.deal)}%`,
-      rank.recency === null ? 'Atualidade: 0/100 (ano desconhecido)' : `Atualidade: ${pct(rank.recency)}/100`,
+      rank.recency === null
+        ? 'Atualidade: 0/100 (ano desconhecido)'
+        : `Atualidade: ${pct(rank.recency)}/100`,
       'Menor histórico desempata pontuações iguais',
     ].join('\n');
   });
-  protected readonly steamTitle = computed(() => {
-    const { steamPercent, steamCount, steamLabel } = this.deal().quality;
-    const label = steamLabel ? (STEAM_LABELS[steamLabel] ?? steamLabel) : 'Avaliações';
-    return `${label} na Steam\n${steamPercent}% positivas de ${compactCount.format(steamCount)} reviews`;
+  protected readonly players = computed(() => this.deal().quality.players);
+  /** Where the player rating comes from and how many reviews it rests on. */
+  protected readonly ratingTip = computed(() => {
+    const players = this.players();
+    if (!players) return '';
+    const count = compactCount.format(players.count);
+    if (players.source === 'playstation')
+      return `PS Store: ${players.percentPositive}% de avaliações com 4 ou 5 estrelas
+${count} avaliações`;
+    const label = players.label ? (STEAM_LABELS[players.label] ?? players.label) : 'Avaliações';
+    return `${label} na Steam
+${players.percentPositive}% positivas de ${count} reviews`;
+  });
+  protected readonly historyTip = computed(() => {
+    const history = this.deal().history;
+    if (!history) return 'Menor preço já registrado';
+    const date = new Date(history.since).toLocaleDateString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+    });
+    return history.source === 'psprices'
+      ? `Mínimo importado do PSPrices, registrado em ${date}. Atualizado pelas nossas coletas.`
+      : `Menor preço observado nas nossas coletas desde ${date}.`;
   });
   /** Steam header first, then CheapShark's capsule, then the title as text. */
   protected readonly coverStep = signal<CoverStep>('cover');
@@ -75,6 +101,8 @@ export class DealCard {
   );
 
   protected coverFailed(): void {
-    this.coverStep.set(this.coverStep() === 'cover' && this.deal().coverFallbackUrl ? 'fallback' : 'title');
+    this.coverStep.set(
+      this.coverStep() === 'cover' && this.deal().coverFallbackUrl ? 'fallback' : 'title',
+    );
   }
 }

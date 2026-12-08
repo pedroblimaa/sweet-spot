@@ -1,4 +1,13 @@
+import type { Platform } from '@contract';
 import { Injectable, computed, effect, signal } from '@angular/core';
+
+/**
+ * Platform of a hidden game. Only the id is stored, and PS5 deal ids carry the
+ * "ps5:" prefix the API gives them (see ps5DealId in api/src/ps5/ps5-ranking.ts).
+ */
+export function hiddenGamePlatform(game: Pick<HiddenGame, 'id'>): Platform {
+  return game.id.startsWith('ps5:') ? 'ps5' : 'pc';
+}
 
 export interface HiddenGame {
   id: string;

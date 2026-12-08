@@ -1,4 +1,12 @@
+import type { PlayerRating } from '../deals/deal.contract.js';
 import { qualityCoverage, rateQuality, wilsonLowerBound } from './quality.js';
+
+const steam = (percentPositive: number, count: number): PlayerRating => ({
+  source: 'steam',
+  percentPositive,
+  count,
+  label: null,
+});
 import { editionKey, isExtraContent } from './titles.js';
 
 describe('wilsonLowerBound', () => {
@@ -12,16 +20,11 @@ describe('wilsonLowerBound', () => {
 });
 
 describe('rateQuality', () => {
-  const base = {
-    metacritic: null,
-    steamPercent: null,
-    steamCount: 0,
-    steamLabel: null,
-  };
+  const base = { metacritic: null, players: null };
 
   it('returns null without any usable score', () => {
     expect(rateQuality(base)).toBeNull();
-    expect(rateQuality({ ...base, steamPercent: 99, steamCount: 20 })).toBeNull();
+    expect(rateQuality({ ...base, players: steam(99, 20) })).toBeNull();
   });
 
   it('uses Metacritic alone when Steam reviews are missing', () => {
@@ -29,7 +32,7 @@ describe('rateQuality', () => {
   });
 
   it('uses Steam on its own scale when Metacritic is missing', () => {
-    expect(rateQuality({ ...base, steamPercent: 86, steamCount: 50_000 })!.score).toBe(85.7);
+    expect(rateQuality({ ...base, players: steam(86, 50_000) })!.score).toBe(85.7);
   });
 
   it('balances Metacritic and trusted Steam reviews equally', () => {
@@ -37,8 +40,7 @@ describe('rateQuality', () => {
       rateQuality({
         ...base,
         metacritic: 80,
-        steamPercent: 100,
-        steamCount: 200,
+        players: steam(100, 200),
       })!.score,
     ).toBe(89.1);
   });
@@ -48,15 +50,14 @@ describe('rateQuality', () => {
       rateQuality({
         ...base,
         metacritic: 80,
-        steamPercent: 100,
-        steamCount: 199,
+        players: steam(100, 199),
       })!.score,
     ).toBe(80);
   });
 });
 
 describe('qualityCoverage', () => {
-  const both = { metacritic: 90, steamPercent: 95, steamCount: 200, steamLabel: null };
+  const both = { metacritic: 90, players: steam(95, 200) };
 
   it('preserves the full quality share when both ratings are available', () => {
     expect(qualityCoverage(both)).toBe(1);
@@ -69,11 +70,11 @@ describe('qualityCoverage', () => {
   });
 
   it('removes the Steam share below its review threshold', () => {
-    expect(qualityCoverage({ ...both, steamCount: 199 })).toBe(0.5);
+    expect(qualityCoverage({ ...both, players: steam(95, 199) })).toBe(0.5);
   });
 
   it('gives no quality share when neither rating is usable', () => {
-    expect(qualityCoverage({ ...both, metacritic: null, steamCount: 199 })).toBe(0);
+    expect(qualityCoverage({ ...both, metacritic: null, players: steam(95, 199) })).toBe(0);
   });
 });
 

@@ -2,7 +2,7 @@ import { assembleDeal, type AssembleOptions } from './deal-assembler.js';
 import type { Quality } from './deal.contract.js';
 import type { GameCandidate } from './game-candidates.js';
 
-const quality: Quality = { score: 90, metacritic: 90, steamPercent: 95, steamCount: 10_000, steamLabel: 'Very Positive' };
+const quality: Quality = { score: 90, metacritic: 90, players: { source: 'steam', percentPositive: 95, count: 10_000, label: 'Very Positive' } };
 
 const game: GameCandidate = {
   id: 'steam:100',
@@ -12,7 +12,7 @@ const game: GameCandidate = {
   steamAppId: '100',
   releaseYear: 2020,
   thumb: 'thumb.jpg',
-  qualityInput: { metacritic: 90, steamPercent: 95, steamCount: 10_000, steamLabel: 'Very Positive' },
+  qualityInput: { metacritic: 90, players: { source: 'steam', percentPositive: 95, count: 10_000, label: 'Very Positive' } },
   usdOffers: [
     offer('steam', 10, 40, 75),
     offer('gmg', 8, 40, 80),

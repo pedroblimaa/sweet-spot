@@ -1,9 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import type { DealsResponse, RankedDeal, StoreInfo } from '@contract';
 import { STORES_URL, dealsRequest } from '../core/deals-api';
-import { HiddenGamesStore, type HiddenGame } from '../core/hidden-games.store';
+import { HiddenGamesStore, hiddenGamePlatform, type HiddenGame } from '../core/hidden-games.store';
 import { RankingFiltersStore } from '../core/ranking-filters';
 import { SideDrawer } from '../shared/side-drawer';
 import { DealCard } from './deal-card';
@@ -43,22 +52,40 @@ export class RankingPage {
   protected readonly filters = inject(RankingFiltersStore);
   protected readonly hidden = inject(HiddenGamesStore);
 
-  protected readonly deals = httpResource<DealsResponse>(() => dealsRequest(this.filters.filters()));
-  private readonly stores = httpResource<StoreInfo[]>(() => STORES_URL);
+  protected readonly deals = httpResource<DealsResponse>(() =>
+    dealsRequest(this.filters.filters()),
+  );
+  private readonly stores = httpResource<StoreInfo[]>(() => ({
+    url: STORES_URL,
+    params: { platform: this.filters.filters().platform },
+  }));
+  protected readonly hiddenGames = computed(() =>
+    this.hidden
+      .games()
+      .filter((game) => hiddenGamePlatform(game) === this.filters.filters().platform),
+  );
   /** value() throws while a resource is in error (the API restarting, say), so read through hasValue(). */
-  protected readonly storeList = computed(() => (this.stores.hasValue() ? this.stores.value() : []));
+  protected readonly storeList = computed(() =>
+    this.stores.hasValue() ? this.stores.value() : [],
+  );
 
   /** Keeps the last ranking on screen while a new filter loads or a refresh fails. */
   protected readonly ranking = linkedSignal<DealsResponse | undefined, DealsResponse | undefined>({
     source: () => (this.deals.hasValue() ? this.deals.value() : undefined),
-    computation: (next, previous) => next ?? previous?.value,
+    computation: (next, previous) => {
+      const platform = this.filters.filters().platform;
+      const candidate = next ?? previous?.value;
+      return candidate?.platform === platform ? candidate : undefined;
+    },
   });
   protected readonly visibleDeals = computed(() => {
     const hiddenIds = this.hidden.ids();
     return (this.ranking()?.deals ?? []).filter((deal) => !hiddenIds.has(deal.id));
   });
   /** Rank shown on each card: position among the games not hidden, before search and genre. */
-  protected readonly positions = computed(() => new Map(this.visibleDeals().map((deal, i) => [deal.id, i + 1])));
+  protected readonly positions = computed(
+    () => new Map(this.visibleDeals().map((deal, i) => [deal.id, i + 1])),
+  );
 
   protected readonly search = signal('');
   private readonly pickedGenre = signal<string | null>(null);
@@ -82,14 +109,18 @@ export class RankingPage {
     const query = fold(this.search());
     const genre = this.genre();
     return this.visibleDeals().filter(
-      (deal) => (!query || fold(deal.title).includes(query)) && (!genre || deal.genres.includes(genre)),
+      (deal) =>
+        (!query || fold(deal.title).includes(query)) && (!genre || deal.genres.includes(genre)),
     );
   });
 
   protected readonly updatedTip = computed(() => {
     const data = this.ranking();
     if (!data) return '';
-    const time = new Date(data.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const time = new Date(data.checkedAt ?? data.generatedAt).toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
     return `Atualizado às ${time}\nRanking feito com ${data.candidates} jogos com nota suficiente`;
   });
 
@@ -127,7 +158,13 @@ export class RankingPage {
   /** "/" jumps to the search box, as on most stores, unless the user is already typing. */
   protected focusSearch(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || target.closest('input, textarea, [contenteditable]')) return;
+    if (
+      event.key !== '/' ||
+      event.ctrlKey ||
+      event.metaKey ||
+      target.closest('input, textarea, [contenteditable]')
+    )
+      return;
     event.preventDefault();
     document.getElementById('search')?.focus();
   }

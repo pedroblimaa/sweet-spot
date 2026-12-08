@@ -9,11 +9,17 @@ Regras do ranking e fontes de dados: [README.md](README.md).
 ```bash
 npm run setup          # primeira vez: instala raiz, api e web
 npm run dev            # API em :3000 + site em http://localhost:4200 (proxy /api → :3000)
-npm test               # testes da API (Vitest)
+npm test               # testes da API: unitários, integração e e2e (Vitest)
 npm --prefix web run build
 ```
 
 Antes de dar uma tarefa por feita: `npm test`, `ng build` sem avisos e o site aberto no navegador na tela afetada.
+
+## Testes
+
+- Cada implementação deve incluir e executar testes unitários, de integração e e2e dos comportamentos afetados.
+- Use mocks para serviços externos e recursos que não possam ser reproduzidos localmente.
+- Informe testes que falharam, não foram executados ou ficaram pendentes, com o motivo.
 
 ## Onde fica cada coisa
 
@@ -24,6 +30,7 @@ Antes de dar uma tarefa por feita: `npm test`, `ng build` sem avisos e o site ab
 | `api/src/deals/` | Agrupa candidatos, junta as fontes e monta o ranking (`deals.service.ts`, `deal-assembler.ts`) |
 | `api/src/deals/deal.contract.ts` | Tipos da resposta da API. O site importa direto como `@contract` |
 | `api/src/stores/store-catalog.ts` | Lojas, ids no CheapShark/ITAD e quais vêm ligadas por padrão |
+| `api/src/ps5/` | Ranking PS5, coleta agendada (`ps5-sync.service.ts`), CLI e banco Turso (`persistence/`, migrações versionadas) |
 | `api/src/config/env.ts` | Variáveis de ambiente validadas com zod |
 | `api/src/server.ts` | Sobe o Nest localmente. `main.ts` existe só para a Vercel |
 | `web/src/app/core/` | Chamada da API, filtros e lista de ocultos (ambos no `localStorage`), dinheiro |
